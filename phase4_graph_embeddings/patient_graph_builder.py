@@ -20,8 +20,8 @@ import argparse
 import numpy as np
 import networkx as nx
 
-GRAPH_PATH = "phase3_knowledge_graph/knowledge_graph.gpickle"
-EMB_PATH   = "phase4_graph_embeddings/node_embeddings.pkl"
+GRAPH_PATH = "spark_chatbot/phase3_knowledge_graph/knowledge_graph.gpickle"
+EMB_PATH   = "spark_chatbot/phase4_graph_embeddings/node_embeddings.pkl"
 
 
 # ──────────────────────────────────────────────────────────────────────────────

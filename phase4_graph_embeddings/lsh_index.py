@@ -24,10 +24,10 @@ except ImportError:
     FAISS_AVAILABLE = False
     from sklearn.metrics.pairwise import cosine_similarity
 
-EMB_PATH  = "phase4_graph_embeddings/node_embeddings.pkl"
-MAP_PATH  = "phase4_graph_embeddings/index_cui_map.json"
-IDX_PATH  = "phase4_graph_embeddings/embedding_index.faiss"
-NODE_META = "phase3_knowledge_graph/knowledge_graph_nodes.csv"
+EMB_PATH  = "spark_chatbot/phase4_graph_embeddings/node_embeddings.pkl"
+MAP_PATH  = "spark_chatbot/phase4_graph_embeddings/index_cui_map.json"
+IDX_PATH  = "spark_chatbot/phase4_graph_embeddings/embedding_index.faiss"
+NODE_META = "spark_chatbot/phase3_knowledge_graph/knowledge_graph_nodes.csv"
 
 
 class EmbeddingIndex:
