@@ -1,0 +1,14 @@
+[
+  {
+    "id": "1",
+    "text": "Patient: Doctor, I have had a severe headache and fever for the last 3 days. What should I do?\nDoctor: It sounds like you might have a viral infection. You should take ibuprofen for the fever and rest."
+  },
+  {
+    "id": "2",
+    "text": "Patient: I am experiencing sharp chest pain and shortness of breath.\nDoctor: These are serious symptoms. You need to go to the emergency room immediately for an ECG to rule out a heart attack."
+  },
+  {
+    "id": "3",
+    "text": "Patient: I've been diagnosed with Type 2 Diabetes. What medication should I take?\nDoctor: I will prescribe Metformin. You also need to monitor your blood sugar daily."
+  }
+]
