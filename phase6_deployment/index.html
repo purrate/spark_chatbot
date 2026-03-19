@@ -132,6 +132,41 @@
     .chevron { transition: transform .3s; font-size: 11px; color: var(--text-dim); }
     .cot-stage.open .chevron { transform: rotate(180deg); }
 
+    /* =================== GRAPH PANEL =================== */
+    .graph-panel {
+      border-top: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      min-height: 0;
+    }
+    .graph-panel-header {
+      padding: 14px 16px; cursor: pointer; user-select: none;
+      display: flex; align-items: center; gap: 10px;
+      transition: background .15s;
+    }
+    .graph-panel-header:hover { background: var(--surface-h); }
+    .graph-panel-content {
+      flex: 1; overflow: hidden; transition: max-height .35s ease;
+      max-height: 0;
+    }
+    .graph-panel-content.open { max-height: 500px; }
+    .graph-panel-content iframe {
+      width: 100%; height: 100%; min-height: 280px;
+      border: none; border-radius: 0 0 0 8px;
+    }
+    .graph-badge {
+      font-size: .65rem; font-weight: 500; padding: 2px 8px; border-radius: 10px;
+      background: rgba(79,142,247,.12); color: var(--accent);
+    }
+    .graph-fullscreen-btn {
+      display: none; text-decoration: none; margin-left: auto; margin-right: 12px;
+      font-size: 1.1rem; color: var(--text-dim); transition: color 0.2s, transform 0.2s;
+    }
+    .graph-fullscreen-btn:hover { color: var(--accent); transform: scale(1.1); }
+    .graph-loading {
+      display: flex; align-items: center; justify-content: center;
+      height: 200px; color: var(--text-dim); font-size: .8rem;
+    }
+
     /* =================== MAIN CHAT AREA =================== */
     main {
       display: flex; flex-direction: column;
@@ -301,6 +336,21 @@
         <div class="cot-text" id="text-response">Awaiting reasoning…</div>
       </div>
     </div>
+
+    <!-- Patient Knowledge Graph Panel -->
+    <div class="graph-panel" id="graph-panel">
+      <div class="graph-panel-header" onclick="toggleGraphPanel()">
+        <div class="stage-icon" style="background:rgba(79,142,247,.18);">🔬</div>
+        <div class="stage-label">Patient Graph</div>
+        <div class="graph-badge" id="graph-badge">No graph</div>
+        <a href="#" id="graph-fullscreen-btn" class="graph-fullscreen-btn" target="_blank" title="Open Fullscreen" onclick="event.stopPropagation()">⛶</a>
+        <span class="chevron" id="graph-chevron" style="margin-left:0;">▼</span>
+      </div>
+      <div class="graph-panel-content" id="graph-content">
+        <div class="graph-loading" id="graph-loading">Send a message to build your patient graph</div>
+        <iframe id="graph-iframe" style="display:none;"></iframe>
+      </div>
+    </div>
   </aside>
 
   <!-- MAIN CHAT -->
@@ -344,6 +394,7 @@
   // ===== STATE =====
   let isStreaming = false;
   let currentBotBubble = null;
+  let patientId = null;  // Assigned on first query response
 
   // ===== DOM REFS =====
   const messagesEl  = document.getElementById('messages');
@@ -423,6 +474,42 @@
     });
   }
 
+  // ===== GRAPH PANEL =====
+  function toggleGraphPanel() {
+    const content = document.getElementById('graph-content');
+    const chevron = document.getElementById('graph-chevron');
+    content.classList.toggle('open');
+    chevron.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : '';
+  }
+
+  function loadPatientGraph(pid) {
+    const iframe = document.getElementById('graph-iframe');
+    const loading = document.getElementById('graph-loading');
+    const fullscreenBtn = document.getElementById('graph-fullscreen-btn');
+    const url = `${API_BASE}/patient-graph?patient_id=${encodeURIComponent(pid)}`;
+
+    loading.textContent = 'Loading graph…';
+    loading.style.display = 'flex';
+    iframe.style.display = 'none';
+    iframe.src = url;
+
+    fullscreenBtn.href = url;
+    fullscreenBtn.style.display = 'inline-block';
+
+    iframe.onload = () => {
+      loading.style.display = 'none';
+      iframe.style.display = 'block';
+    };
+    // Auto-open the panel
+    const content = document.getElementById('graph-content');
+    if (!content.classList.contains('open')) toggleGraphPanel();
+  }
+
+  function updateGraphBadge(nodeCount, edgeCount) {
+    const badge = document.getElementById('graph-badge');
+    badge.textContent = `${nodeCount} nodes · ${edgeCount} edges`;
+  }
+
   // ===== MESSAGES =====
   function addMessage(role, text) {
     const avatars = { user: '👤', bot: '🧬', system: '⚠️' };
@@ -469,7 +556,8 @@
     addTypingIndicator();
 
     try {
-      const url = `${API_BASE}/stream?query=${encodeURIComponent(query)}&raw_kg_data=${encodeURIComponent('No knowledge graph data provided.')}`;
+      const pidParam = patientId ? `&patient_id=${encodeURIComponent(patientId)}` : '';
+      const url = `${API_BASE}/stream?query=${encodeURIComponent(query)}&raw_kg_data=${encodeURIComponent('No knowledge graph data provided.')}${pidParam}`;
       const es = new EventSource(url);
 
       let finalText   = '';
@@ -497,6 +585,20 @@
           addMessage('system', `Error: ${chunk}`);
           isStreaming = false;
           sendBtn.disabled = false;
+          return;
+        }
+
+        // Handle graph metadata event
+        if (stage === 'graph') {
+          try {
+            const graphData = JSON.parse(chunk);
+            if (graphData.patient_id) {
+              patientId = graphData.patient_id;
+            }
+            updateGraphBadge(graphData.node_count || 0, graphData.edge_count || 0);
+            // Load the graph visualization
+            if (patientId) loadPatientGraph(patientId);
+          } catch (e) { /* ignore parse errors */ }
           return;
         }
 

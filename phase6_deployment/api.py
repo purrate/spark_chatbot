@@ -23,11 +23,19 @@ Run with:
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse, FileResponse
+from fastapi.responses import StreamingResponse, FileResponse, HTMLResponse
 from pydantic import BaseModel
 import os
 
 from spark_chatbot.phase5_llm_pipeline.cot_pipeline import process_patient_query, stream_patient_query
+
+# Patient graph visualization
+try:
+    from spark_chatbot.phase4_graph_embeddings.patient_db import PatientDB
+    from spark_chatbot.phase4_graph_embeddings.visualize_patient_graph import generate_patient_graph_html
+    GRAPH_VIZ_AVAILABLE = True
+except ImportError:
+    GRAPH_VIZ_AVAILABLE = False
 
 # ---------------------------------------------------------------------------
 # App setup
@@ -57,12 +65,14 @@ app.add_middleware(
 class ChatRequest(BaseModel):
     query: str
     raw_kg_data: str = "No knowledge graph data provided."
+    patient_id: str = None
 
 
 class ChatResponse(BaseModel):
     structured_context: str
     clinical_reasoning: str
     final_response: str
+    patient_id: str = None
 
 
 # ---------------------------------------------------------------------------
@@ -92,6 +102,7 @@ def chat(req: ChatRequest):
         result = process_patient_query(
             query=req.query,
             raw_kg_data=req.raw_kg_data,
+            patient_id=req.patient_id,
         )
     except EnvironmentError as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -108,19 +119,26 @@ async def chat_stream(
         default="No knowledge graph data provided.",
         description="Serialised KG facts retrieved for this query (optional)",
     ),
+    patient_id: str = Query(
+        default=None,
+        description="Patient session ID for persistent subgraph tracking",
+    ),
 ):
     """
     Stream the Chain-of-Thought pipeline token-by-token via Server-Sent Events.
 
     Each event is a JSON object:
-        { "stage": "context"|"reasoning"|"response"|"done", "chunk": "<text delta>" }
+        { "stage": "context"|"reasoning"|"response"|"graph"|"done", "chunk": "<text delta>" }
 
+    The `graph` event is emitted first with patient subgraph metadata.
     The `done` event signals end-of-stream.
     """
 
     async def event_generator():
         try:
-            async for sse_line in stream_patient_query(query=query, raw_kg_data=raw_kg_data):
+            async for sse_line in stream_patient_query(
+                query=query, raw_kg_data=raw_kg_data, patient_id=patient_id
+            ):
                 yield sse_line
         except EnvironmentError as e:
             import json
@@ -134,6 +152,25 @@ async def chat_stream(
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
-            "X-Accel-Buffering": "no",   # Disable Nginx buffering if behind proxy
+            "X-Accel-Buffering": "no",
         },
     )
+
+
+@app.get("/patient-graph", tags=["Patient Graph"])
+def get_patient_graph(
+    patient_id: str = Query(..., description="Patient session ID"),
+):
+    """
+    Return an interactive HTML visualization of the patient's accumulated subgraph.
+    """
+    if not GRAPH_VIZ_AVAILABLE:
+        return HTMLResponse(
+            "<html><body><h3>Graph visualization not available</h3></body></html>",
+            media_type="text/html",
+        )
+
+    db = PatientDB()
+    G = db.load_subgraph(patient_id)
+    html = generate_patient_graph_html(G, patient_id=patient_id)
+    return HTMLResponse(content=html, media_type="text/html")

@@ -24,13 +24,14 @@ try:
     PHASE4_AVAILABLE = True
 except ImportError:
     PHASE4_AVAILABLE = False
+    print("[WARN] Phase 4 patient_graph_builder not available")
 
 # ---------------------------------------------------------------------------
 # Configuration – change OLLAMA_MODEL to any model you have pulled locally,
 # e.g. "mistral", "llama3.1", "phi3", "gemma3", etc.
 # ---------------------------------------------------------------------------
 OLLAMA_MODEL = "llama3.2"
-OLLAMA_BASE_URL = "http://127.0.0.1:11434"  # WSL2 mirrored networking forwards this to WSL
+OLLAMA_BASE_URL = "http://127.0.0.1:11434"
 
 # ---------------------------------------------------------------------------
 # Shared helpers
@@ -134,20 +135,27 @@ def format_subgraph_for_llm(subgraph_data: dict) -> str:
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
-def process_patient_query(query: str, raw_kg_data: str) -> dict:
+def process_patient_query(query: str, raw_kg_data: str, patient_id: str = None) -> dict:
     """
     Run the full 3-stage CoT pipeline synchronously.
+
+    Args:
+        query:       Patient's question or symptom description
+        raw_kg_data: Pre-formatted KG data (optional, auto-retrieved if empty)
+        patient_id:  Patient session ID for persistent subgraph (optional)
 
     Returns:
         {
             "structured_context": str,
             "clinical_reasoning": str,
             "final_response":     str,
+            "patient_id":         str,
         }
     """
-    # Auto-retrieve KG data if not provided
+    # Auto-retrieve KG data from patient subgraph if not provided
     if (not raw_kg_data or raw_kg_data == "No knowledge graph data provided.") and PHASE4_AVAILABLE:
-        subgraph = build_patient_subgraph(query)
+        subgraph = build_patient_subgraph(query, patient_id=patient_id)
+        patient_id = subgraph.get("patient_id", patient_id)
         raw_kg_data = format_subgraph_for_llm(subgraph)
 
     llm = _build_llm()
@@ -173,11 +181,13 @@ def process_patient_query(query: str, raw_kg_data: str) -> dict:
         "structured_context": structured_context,
         "clinical_reasoning": clinical_reasoning,
         "final_response": final_response,
+        "patient_id": patient_id,
     }
 
 
 async def stream_patient_query(
-    query: str, raw_kg_data: str = "No knowledge graph data provided."
+    query: str, raw_kg_data: str = "No knowledge graph data provided.",
+    patient_id: str = None,
 ) -> AsyncGenerator[str, None]:
     """
     Run the 3-stage CoT pipeline with streaming.
@@ -186,15 +196,23 @@ async def stream_patient_query(
         data: <json_string>\\n\\n
 
     Each JSON object has the shape:
-        { "stage": "<context|reasoning|response>", "chunk": "<text_delta>" }
+        { "stage": "<context|reasoning|response|graph>", "chunk": "<text_delta>" }
 
     A final event signals completion:
         { "stage": "done", "chunk": "" }
     """
-    # Auto-retrieve KG data if not provided
+    # Auto-retrieve KG data from patient subgraph if not provided
     if (not raw_kg_data or raw_kg_data == "No knowledge graph data provided.") and PHASE4_AVAILABLE:
-        subgraph = build_patient_subgraph(query)
+        subgraph = build_patient_subgraph(query, patient_id=patient_id)
+        patient_id = subgraph.get("patient_id", patient_id)
         raw_kg_data = format_subgraph_for_llm(subgraph)
+        # Emit patient_id and graph metadata as an SSE event
+        yield _sse(stage="graph", chunk=json.dumps({
+            "patient_id": patient_id,
+            "node_count": subgraph.get("node_count", 0),
+            "edge_count": subgraph.get("edge_count", 0),
+            "new_entities": subgraph.get("new_entities", []),
+        }))
 
     llm = _build_llm()
     parser = StrOutputParser()
