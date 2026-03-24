@@ -4,11 +4,8 @@ import os
 def main():
     print("Loading Local MedDialog Dataset (English)...")
     
-    # Because the full MedDialog dataset requires manual Google Drive downloading,
-    # we simulate the ingestion pipeline here with a local sample file.
     local_dataset_path = "meddialog_sample.json"
     
-    # Create the mock file if it doesn't exist
     if not os.path.exists(local_dataset_path):
         create_mock_meddialog(local_dataset_path)
         
@@ -17,12 +14,10 @@ def main():
         
     print(f"\nTotal training dialogues loaded: {len(train_data)}")
     
-    # Let's explore the first dialogue
     print("\nSample Dialogue Structure:")
     sample = train_data[0]
     print(json.dumps(sample, indent=2))
     
-    # We format the dialogues into a clean structure for the NER model LLM annotator
     print("\nExtracting and formatting samples for LLM Annotation...")
     annotated_samples = []
     

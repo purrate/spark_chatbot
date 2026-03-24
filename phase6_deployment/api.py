@@ -1,25 +1,3 @@
-"""
-api.py
-Phase 5 – Medical CoT Chatbot API
-
-Endpoints
----------
-GET  /health
-    Liveness probe. Returns {"status": "ok"}.
-
-POST /chat
-    Full synchronous CoT call.
-    Request body:  { "query": "...", "raw_kg_data": "..." }
-    Response body: { "structured_context": "...", "clinical_reasoning": "...", "final_response": "..." }
-
-GET  /stream
-    Server-Sent Events (SSE) stream – yields partial tokens from each of the 3 CoT stages.
-    Query params: query (required), raw_kg_data (optional, defaults to "No KG data provided.")
-    Event format: data: {"stage": "<context|reasoning|response|done>", "chunk": "<text>"}
-
-Run with:
-    uvicorn api:app --host 0.0.0.0 --port 8000 --reload
-"""
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,9 +5,13 @@ from fastapi.responses import StreamingResponse, FileResponse, HTMLResponse
 from pydantic import BaseModel
 import os
 
+os.environ["HTTP_PROXY"] = ""
+os.environ["HTTPS_PROXY"] = ""
+os.environ["ALL_PROXY"] = ""
+os.environ["NO_PROXY"] = "localhost,127.0.0.1,::1"
+
 from spark_chatbot.phase5_llm_pipeline.cot_pipeline import process_patient_query, stream_patient_query
 
-# Patient graph visualization
 try:
     from spark_chatbot.phase4_graph_embeddings.patient_db import PatientDB
     from spark_chatbot.phase4_graph_embeddings.visualize_patient_graph import generate_patient_graph_html
@@ -37,9 +19,6 @@ try:
 except ImportError:
     GRAPH_VIZ_AVAILABLE = False
 
-# ---------------------------------------------------------------------------
-# App setup
-# ---------------------------------------------------------------------------
 
 app = FastAPI(
     title="Medical CoT Chatbot API",
@@ -47,8 +26,6 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# Allow all origins so the standalone index.html (file://) can reach the API.
-# Tighten this in production.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -58,9 +35,6 @@ app.add_middleware(
 )
 
 
-# ---------------------------------------------------------------------------
-# Schemas
-# ---------------------------------------------------------------------------
 
 class ChatRequest(BaseModel):
     query: str
@@ -75,29 +49,20 @@ class ChatResponse(BaseModel):
     patient_id: str = None
 
 
-# ---------------------------------------------------------------------------
-# Endpoints
-# ---------------------------------------------------------------------------
 
 @app.get("/", tags=["UI"])
 def serve_ui():
-    """Serve the MediCoT Chat UI."""
     ui_path = os.path.join(os.path.dirname(__file__), "index.html")
     return FileResponse(ui_path, media_type="text/html")
 
 
 @app.get("/health", tags=["Meta"])
 def health_check():
-    """Liveness probe."""
     return {"status": "ok"}
 
 
 @app.post("/chat", response_model=ChatResponse, tags=["CoT Pipeline"])
 def chat(req: ChatRequest):
-    """
-    Run the full Chain-of-Thought pipeline synchronously and return all three
-    intermediate outputs plus the final patient-friendly response.
-    """
     try:
         result = process_patient_query(
             query=req.query,
@@ -124,15 +89,6 @@ async def chat_stream(
         description="Patient session ID for persistent subgraph tracking",
     ),
 ):
-    """
-    Stream the Chain-of-Thought pipeline token-by-token via Server-Sent Events.
-
-    Each event is a JSON object:
-        { "stage": "context"|"reasoning"|"response"|"graph"|"done", "chunk": "<text delta>" }
-
-    The `graph` event is emitted first with patient subgraph metadata.
-    The `done` event signals end-of-stream.
-    """
 
     async def event_generator():
         try:
@@ -161,9 +117,6 @@ async def chat_stream(
 def get_patient_graph(
     patient_id: str = Query(..., description="Patient session ID"),
 ):
-    """
-    Return an interactive HTML visualization of the patient's accumulated subgraph.
-    """
     if not GRAPH_VIZ_AVAILABLE:
         return HTMLResponse(
             "<html><body><h3>Graph visualization not available</h3></body></html>",

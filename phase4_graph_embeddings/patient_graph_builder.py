@@ -1,19 +1,3 @@
-"""
-Phase 4 — Patient Subgraph Builder
-------------------------------------
-Real-time inference module.  Given a raw patient query, it:
-  1. Calls Phase 2 NER (mock fallback) to extract clinical entities
-  2. Links entities to UMLS CUIs via MockEntityLinker (or real SapBERT)
-  3. Fetches 1-hop graph context from Phase 3 knowledge graph
-  4. Queries FAISS/sklearn index for top-k semantically similar CUIs
-  5. Assigns relevance scores (direct / neighbour / similar)
-  6. Persists the subgraph to SQLite via PatientDB
-  7. Returns enriched subgraph JSON — the direct input for Phase 5 Ollama CoT
-
-Usage:
-  python -m spark_chatbot.phase4_graph_embeddings.patient_graph_builder \\
-      --text "I have a headache and fever, and I take ibuprofen"
-"""
 
 import os
 import sys
@@ -24,15 +8,9 @@ import uuid
 import numpy as np
 import networkx as nx
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Paths
-# ──────────────────────────────────────────────────────────────────────────────
 GRAPH_PATH = os.path.join(os.path.dirname(__file__), "..", "phase3_knowledge_graph", "knowledge_graph.gpickle")
 EMB_PATH   = os.path.join(os.path.dirname(__file__), "node_embeddings.pkl")
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Lazy singletons — avoid re-loading on every call
-# ──────────────────────────────────────────────────────────────────────────────
 _ner = None
 _linker = None
 _graph = None
@@ -41,24 +19,21 @@ _patient_db = None
 
 
 def _get_ner():
-    """Load Phase 2 NER model with automatic mock fallback."""
     global _ner
     if _ner is not None:
         return _ner
 
-    # Try real Phase 2 NER first
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "phase3_knowledge_graph"))
         from phase2_to_phase3 import Phase2NER
 
-        # Check if real model weights exist
         model_path = os.path.join(os.path.dirname(__file__), "..", "phase2_ner_model", "biobert_hierarchical_ner")
         if os.path.isdir(model_path):
             print(f"[NER] Loading real Phase 2 model from {model_path}")
             _ner = Phase2NER(model_path=model_path)
         else:
             print("[NER] Model weights not found — using mock keyword NER (fallback)")
-            _ner = Phase2NER(model_path=None)  # triggers mock mode
+            _ner = Phase2NER(model_path=None)
     except ImportError as e:
         print(f"[NER] Could not import Phase2NER ({e}) — using LLM zero-shot fallback")
         _ner = _FallbackNER()
@@ -67,12 +42,10 @@ def _get_ner():
 
 
 def _get_linker():
-    """Load entity linker with automatic mock fallback."""
     global _linker
     if _linker is not None:
         return _linker
 
-    # Try real SapBERT linker first
     try:
         sapbert_index_dir = os.path.join(os.path.dirname(__file__), "..", "phase3_knowledge_graph", "sapbert_faiss_index")
         if os.path.isdir(sapbert_index_dir) and os.path.exists(os.path.join(sapbert_index_dir, "umls.faiss")):
@@ -90,7 +63,6 @@ def _get_linker():
 
 
 def _get_graph():
-    """Load the Phase 3 knowledge graph."""
     global _graph
     if _graph is not None:
         return _graph
@@ -109,7 +81,6 @@ def _get_graph():
 
 
 def _get_embeddings():
-    """Load Phase 4 node embeddings."""
     global _embeddings
     if _embeddings is not None:
         return _embeddings
@@ -127,7 +98,6 @@ def _get_embeddings():
 
 
 def _get_patient_db():
-    """Get the singleton PatientDB instance."""
     global _patient_db
     if _patient_db is not None:
         return _patient_db
@@ -138,43 +108,107 @@ def _get_patient_db():
     return _patient_db
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Inline mock entity linker (avoids importing update_graph.py → build_graph.py → pandas)
-# ──────────────────────────────────────────────────────────────────────────────
 
 class _InlineMockLinker:
-    """Self-contained mock entity linker matching MockEntityLinker from update_graph.py."""
     MOCK_MAP = {
-        "headache":        ("C0018681", "Headache"),
-        "fever":           ("C0015967", "Fever"),
-        "viral infection": ("C0042029", "Viral Infection"),
-        "ibuprofen":       ("C0020740", "Ibuprofen"),
-        "chest pain":      ("C0007787", "Chest Pain"),
-        "shortness of breath": ("C0013404", "Dyspnea"),
-        "ecg":             ("C0013516", "ECG"),
-        "heart attack":    ("C0018787", "Heart Attack"),
-        "type 2 diabetes": ("C0011854", "Diabetes Mellitus Type 2"),
-        "diabetes":        ("C0011849", "Diabetes Mellitus"),
-        "metformin":       ("C0025598", "Metformin"),
-        "hypertension":    ("C0020538", "Hypertension"),
-        "heart failure":   ("C0018801", "Heart Failure"),
-        "asthma":          ("C0004096", "Asthma"),
-        "migraine":        ("C0018193", "Migraine"),
-        "stroke":          ("C0038454", "Stroke"),
-        "nausea":          ("C0027497", "Nausea"),
-        "cough":           ("C0010200", "Cough"),
-        "fatigue":         ("C0015672", "Fatigue"),
-        "dizziness":       ("C0012833", "Dizziness"),
-        "vomiting":        ("C0042963", "Vomiting"),
-        "aspirin":         ("C0004057", "Aspirin"),
-        "insulin":         ("C0021641", "Insulin"),
-        "pain":            ("C0030193", "Pain"),
-        "wheezing":        ("C0043144", "Wheezing"),
-        "pneumonia":       ("C0032285", "Pneumonia"),
-        "copd":            ("C0024117", "COPD"),
-        "mri":             ("C0024485", "MRI"),
-        "ct scan":         ("C0040405", "CT Scan"),
-        "blood test":      ("C0018787", "Blood Test"),
+        "adhd": ("C4F6A51B", "ADHD"),
+        "acne": ("C78EBEA4", "Acne"),
+        "adderall": ("CB338DC6", "Adderall"),
+        "albuterol": ("C88BD071", "Albuterol"),
+        "alendronate": ("CECC4D5E", "Alendronate"),
+        "allergic rhinitis": ("C39813C7", "Allergic Rhinitis"),
+        "allopurinol": ("C2E4C044", "Allopurinol"),
+        "alprazolam": ("CBD0F551", "Alprazolam"),
+        "amoxicillin": ("C25A01F7", "Amoxicillin"),
+        "anemia": ("CFC45C68", "Anemia"),
+        "anxiety": ("C66AB81D", "Anxiety"),
+        "arthritis": ("C7AA4859", "Arthritis"),
+        "aspirin": ("CC400284", "Aspirin"),
+        "asthma": ("CC3B6155", "Asthma"),
+        "atorvastatin": ("C58B9FA0", "Atorvastatin"),
+        "benzoyl peroxide": ("C36D0A6C", "Benzoyl Peroxide"),
+        "bismuth subsalicylate": ("CEFDB6FD", "Bismuth Subsalicylate"),
+        "copd": ("CB576DEB", "COPD"),
+        "ciprofloxacin": ("C950D42E", "Ciprofloxacin"),
+        "depression": ("C75CDE58", "Depression"),
+        "eczema": ("C2E5A229", "Eczema"),
+        "food poisoning": ("CEF103C8", "Food Poisoning"),
+        "gerd": ("CED9E333", "GERD"),
+        "glaucoma": ("C6F13A81", "Glaucoma"),
+        "gout": ("C660ABD6", "Gout"),
+        "heart attack": ("C80EF4FB", "Heart attack"),
+        "high cholesterol": ("C9944D1B", "High Cholesterol"),
+        "hydrocortisone": ("C071EA78", "Hydrocortisone"),
+        "hypertension": ("C01DA3EF", "Hypertension"),
+        "hypothyroidism": ("C1EB03B4", "Hypothyroidism"),
+        "ibuprofen": ("C60E19E2", "Ibuprofen"),
+        "insomnia": ("C866D815", "Insomnia"),
+        "iron supplements": ("C7DBA75A", "Iron supplements"),
+        "latanoprost": ("C3AE00CE", "Latanoprost"),
+        "levothyroxine": ("C3601C82", "Levothyroxine"),
+        "lisinopril": ("CEF75784", "Lisinopril"),
+        "loratadine": ("CBEA53F5", "Loratadine"),
+        "melatonin": ("C1156CCB", "Melatonin"),
+        "metformin": ("C3A49605", "Metformin"),
+        "migraine": ("CA4964A1", "Migraine"),
+        "omeprazole": ("CD00C672", "Omeprazole"),
+        "osteoporosis": ("CC9459DC", "Osteoporosis"),
+        "penicillin": ("C7179B08", "Penicillin"),
+        "pneumonia": ("CB7BF8C9", "Pneumonia"),
+        "sertraline": ("CA4B1197", "Sertraline"),
+        "strep throat": ("CBA2E557", "Strep Throat"),
+        "sumatriptan": ("C4F0E6D5", "Sumatriptan"),
+        "tiotropium": ("C17B3751", "Tiotropium"),
+        "type 2 diabetes": ("C9D0B926", "Type 2 Diabetes"),
+        "uti": ("CDA27879", "UTI"),
+        "viral infection": ("C7EA92F5", "Viral infection"),
+        "acid reflux": ("C97F95DF", "acid reflux"),
+        "back pain": ("C17436DD", "back pain"),
+        "blurred vision": ("C77E04D0", "blurred vision"),
+        "bone fragility": ("C8D480C9", "bone fragility"),
+        "breathlessness": ("C9D4070D", "breathlessness"),
+        "chest pain": ("C27A0380", "chest pain"),
+        "chest tightness": ("C0FE4CF5", "chest tightness"),
+        "chronic cough": ("C4933172", "chronic cough"),
+        "diarrhea": ("C29117DC", "diarrhea"),
+        "dizziness": ("CD46BBF3", "dizziness"),
+        "eye pain": ("C4FD06D2", "eye pain"),
+        "facial breakouts": ("C97D4F04", "facial breakouts"),
+        "fatigue": ("C5B792CC", "fatigue"),
+        "fever": ("C6C15620", "fever"),
+        "headache": ("C380F430", "headache"),
+        "heartburn": ("C94B2B09", "heartburn"),
+        "hyperactivity": ("CCC1E786", "hyperactivity"),
+        "itchy skin": ("C699B89C", "itchy skin"),
+        "joint pain": ("C0F53C5A", "joint pain"),
+        "lack of focus": ("CD48DF62", "lack of focus"),
+        "lethargy": ("C74018E0", "lethargy"),
+        "nausea": ("C072FF6B", "nausea"),
+        "painful urination": ("C6B0B53B", "painful urination"),
+        "pale skin": ("C78932C2", "pale skin"),
+        "palpitations": ("C68DCF61", "palpitations"),
+        "pelvic pain": ("CF2A063A", "pelvic pain"),
+        "productive cough": ("CF91866C", "productive cough"),
+        "red rashes": ("C9ED618C", "red rashes"),
+        "redness": ("C2E290CC", "redness"),
+        "runny nose": ("CA292B41", "runny nose"),
+        "sadness": ("CB8AD212", "sadness"),
+        "shortness of breath": ("C02802EA", "shortness of breath"),
+        "sleeplessness": ("C0FADC69", "sleeplessness"),
+        "sneezing": ("C0EA79EF", "sneezing"),
+        "sore throat": ("CF8843A8", "sore throat"),
+        "stiffness": ("C086E8B5", "stiffness"),
+        "sweating": ("C3AE8308", "sweating"),
+        "swelling": ("CF7E1225", "swelling"),
+        "swollen lymph nodes": ("C3ABC304", "swollen lymph nodes"),
+        "thirst": ("CD18A8AC", "thirst"),
+        "throbbing headache": ("C4A71E55", "throbbing headache"),
+        "toe pain": ("C5BBB0B9", "toe pain"),
+        "vision loss": ("CFD887F0", "vision loss"),
+        "vomiting": ("C7ED7266", "vomiting"),
+        "weakness": ("C0171FBF", "weakness"),
+        "weight gain": ("C87D866E", "weight gain"),
+        "wheezing": ("C725D713", "wheezing"),
     }
 
     def link(self, text: str, top_k: int = 1) -> list[dict]:
@@ -182,6 +216,11 @@ class _InlineMockLinker:
         if key in self.MOCK_MAP:
             cui, name = self.MOCK_MAP[key]
             return [{"cui": cui, "name": name, "score": 1.0}]
+            
+        for term, (cui, name) in self.MOCK_MAP.items():
+            if term in key:
+                return [{"cui": cui, "name": name, "score": 0.85}]
+                
         return [{"cui": f"UNKNOWN_{key[:8].upper()}", "name": text, "score": 0.0}]
 
 
@@ -189,7 +228,6 @@ import urllib.request
 import json
 
 class _FallbackNER:
-    """Uses local Ollama for zero-shot NER, falling back to a hardcoded vocab if Ollama is unreachable."""
     _VOCAB = {
         "headache": "Symptom", "fever": "Symptom", "cough": "Symptom",
         "nausea": "Symptom", "fatigue": "Symptom", "dizziness": "Symptom",
@@ -213,6 +251,16 @@ class _FallbackNER:
             print(f"[NER] LLM zero-shot extraction failed ({e}). Falling back to dictionary.")
             return self._extract_dict(text)
 
+    def _get_ollama_url(self):
+        import subprocess, os
+        try:
+            result = subprocess.check_output(["wsl", "hostname", "-I"], text=True, timeout=5)
+            ip = result.split()[0]
+            os.environ["NO_PROXY"] = f"localhost,127.0.0.1,::1,{ip}"
+            return f"http://{ip}:11434"
+        except Exception:
+            return "http://127.0.0.1:11434"
+
     def _extract_llm(self, text: str) -> list[dict]:
         prompt = (
             "You are a clinical NER system. Extract medical conditions, symptoms, and medications from the text.\n"
@@ -226,24 +274,23 @@ class _FallbackNER:
             "stream": False,
             "format": "json"
         }
+        ollama_base = self._get_ollama_url()
         req = urllib.request.Request(
-            "http://127.0.0.1:11434/api/generate",
+            f"{ollama_base}/api/generate",
             data=json.dumps(data).encode("utf-8"),
             headers={"Content-Type": "application/json"}
         )
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with urllib.request.urlopen(req, timeout=120) as r:
             resp = json.loads(r.read())["response"]
             
         extracted = json.loads(resp)
         found = []
         text_lower = text.lower()
         
-        # Handle different JSON shapes returned by the LLM
         if isinstance(extracted, dict):
             if "text" in extracted and "label" in extracted:
                 extracted = [extracted]
             else:
-                # sometimes LLMs wrap the JSON array in a key like {"entities": [...]}
                 for val in extracted.values():
                     if isinstance(val, list):
                         extracted = val
@@ -297,60 +344,125 @@ class _FallbackNER:
         return sorted(found, key=lambda x: x["start"])
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Mock graph (last resort)
-# ──────────────────────────────────────────────────────────────────────────────
 
 def _build_mock_graph() -> nx.DiGraph:
     import networkx as nx
     G = nx.DiGraph()
     
     terms = [
-        ("Hypertension", "Disease"), ("Type 2 Diabetes", "Disease"), ("Asthma", "Disease"), 
-        ("Chest Pain", "Symptom"), ("Shortness of breath", "Symptom"), ("Cough", "Symptom"), 
-        ("Fatigue", "Symptom"), ("Albuterol", "Medication"), ("Lisinopril", "Medication"),
-        ("Myocardial Infarction", "Disease"), ("Stroke", "Disease"), ("Pneumonia", "Disease"), 
-        ("Vomiting", "Symptom"), ("Nausea", "Symptom"), ("Dizziness", "Symptom"),
-        ("Anxiety", "Disease"), ("Depression", "Disease"), ("Sertraline", "Medication"),
-        ("Omeprazole", "Medication"), ("GERD", "Disease"), ("Heartburn", "Symptom"),
-        ("Headache", "Symptom"), ("Fever", "Symptom"), ("Ibuprofen", "Medication"),
-        ("Acetaminophen", "Medication"), ("Amoxicillin", "Medication"), ("Strep Throat", "Disease"),
-        ("Sore Throat", "Symptom"), ("Arthritis", "Disease"), ("Joint Pain", "Symptom"),
-        ("Diarrhea", "Symptom"), ("Food Poisoning", "Disease"), ("Insomnia", "Symptom"),
-        ("Melatonin", "Medication"), ("Atorvastatin", "Medication"), ("High Cholesterol", "Disease")
+        ('Hypertension', 'Disease'), ('dizziness', 'Symptom'), ('blurred vision', 'Symptom'),
+        ('Lisinopril', 'Medication'), ('Asthma', 'Disease'), ('wheezing', 'Symptom'),
+        ('shortness of breath', 'Symptom'), ('Albuterol', 'Medication'), ('GERD', 'Disease'),
+        ('heartburn', 'Symptom'), ('acid reflux', 'Symptom'), ('Omeprazole', 'Medication'),
+        ('Arthritis', 'Disease'), ('joint pain', 'Symptom'), ('stiffness', 'Symptom'),
+        ('Ibuprofen', 'Medication'), ('Depression', 'Disease'), ('fatigue', 'Symptom'),
+        ('sadness', 'Symptom'), ('Sertraline', 'Medication'), ('Anxiety', 'Disease'),
+        ('palpitations', 'Symptom'), ('sweating', 'Symptom'), ('Alprazolam', 'Medication'),
+        ('High Cholesterol', 'Disease'), ('chest tightness', 'Symptom'), ('Atorvastatin', 'Medication'),
+        ('Migraine', 'Disease'), ('throbbing headache', 'Symptom'), ('nausea', 'Symptom'),
+        ('Sumatriptan', 'Medication'), ('Hypothyroidism', 'Disease'), ('weight gain', 'Symptom'),
+        ('lethargy', 'Symptom'), ('Levothyroxine', 'Medication'), ('Insomnia', 'Disease'),
+        ('sleeplessness', 'Symptom'), ('Melatonin', 'Medication'), ('Anemia', 'Disease'),
+        ('weakness', 'Symptom'), ('pale skin', 'Symptom'), ('Iron supplements', 'Medication'),
+        ('Osteoporosis', 'Disease'), ('back pain', 'Symptom'), ('bone fragility', 'Symptom'),
+        ('Alendronate', 'Medication'), ('UTI', 'Disease'), ('painful urination', 'Symptom'),
+        ('pelvic pain', 'Symptom'), ('Ciprofloxacin', 'Medication'), ('Allergic Rhinitis', 'Disease'),
+        ('sneezing', 'Symptom'), ('runny nose', 'Symptom'), ('Loratadine', 'Medication'),
+        ('Eczema', 'Disease'), ('itchy skin', 'Symptom'), ('red rashes', 'Symptom'),
+        ('Hydrocortisone', 'Medication'), ('Gout', 'Disease'), ('toe pain', 'Symptom'),
+        ('swelling', 'Symptom'), ('Allopurinol', 'Medication'), ('Acne', 'Disease'),
+        ('facial breakouts', 'Symptom'), ('redness', 'Symptom'), ('Benzoyl Peroxide', 'Medication'),
+        ('ADHD', 'Disease'), ('lack of focus', 'Symptom'), ('hyperactivity', 'Symptom'),
+        ('Adderall', 'Medication'), ('Glaucoma', 'Disease'), ('eye pain', 'Symptom'),
+        ('vision loss', 'Symptom'), ('Latanoprost', 'Medication'), ('COPD', 'Disease'),
+        ('chronic cough', 'Symptom'), ('breathlessness', 'Symptom'), ('Tiotropium', 'Medication'),
+        ('Pneumonia', 'Disease'), ('fever', 'Symptom'), ('productive cough', 'Symptom'),
+        ('Amoxicillin', 'Medication'), ('Strep Throat', 'Disease'), ('sore throat', 'Symptom'),
+        ('swollen lymph nodes', 'Symptom'), ('Penicillin', 'Medication'), ('Food Poisoning', 'Disease'),
+        ('vomiting', 'Symptom'), ('diarrhea', 'Symptom'), ('Bismuth Subsalicylate', 'Medication'),
+        ('Viral infection', 'Disease'), ('headache', 'Symptom'), ('Heart attack', 'Disease'),
+        ('chest pain', 'Symptom'), ('Aspirin', 'Medication'), ('Type 2 Diabetes', 'Disease'),
+        ('thirst', 'Symptom'), ('Metformin', 'Medication')
     ]
-    
     edges = [
-        ("Lisinopril", "Hypertension", "treats"),
-        ("Fatigue", "Type 2 Diabetes", "manifestation_of"),
-        ("Shortness of breath", "Asthma", "manifestation_of"),
-        ("Cough", "Asthma", "manifestation_of"),
-        ("Albuterol", "Asthma", "treats"),
-        ("Chest Pain", "Myocardial Infarction", "manifestation_of"),
-        ("Shortness of breath", "Myocardial Infarction", "manifestation_of"),
-        ("Cough", "Pneumonia", "manifestation_of"),
-        ("Fever", "Pneumonia", "manifestation_of"),
-        ("Amoxicillin", "Pneumonia", "treats"),
-        ("Heartburn", "GERD", "manifestation_of"),
-        ("Omeprazole", "GERD", "treats"),
-        ("Ibuprofen", "Headache", "treats"),
-        ("Acetaminophen", "Headache", "treats"),
-        ("Acetaminophen", "Fever", "treats"),
-        ("Sore Throat", "Strep Throat", "manifestation_of"),
-        ("Fever", "Strep Throat", "manifestation_of"),
-        ("Amoxicillin", "Strep Throat", "treats"),
-        ("Joint Pain", "Arthritis", "manifestation_of"),
-        ("Ibuprofen", "Arthritis", "treats"),
-        ("Vomiting", "Food Poisoning", "manifestation_of"),
-        ("Diarrhea", "Food Poisoning", "manifestation_of"),
-        ("Nausea", "Food Poisoning", "manifestation_of"),
-        ("Chest Pain", "Anxiety", "manifestation_of"),
-        ("Shortness of breath", "Anxiety", "manifestation_of"),
-        ("Fatigue", "Depression", "manifestation_of"),
-        ("Insomnia", "Depression", "manifestation_of"),
-        ("Sertraline", "Depression", "treats"),
-        ("Sertraline", "Anxiety", "treats"),
-        ("Atorvastatin", "High Cholesterol", "treats"),
+        ('Lisinopril', 'Hypertension', 'treats'),
+        ('dizziness', 'Hypertension', 'manifestation_of'),
+        ('blurred vision', 'Hypertension', 'manifestation_of'),
+        ('Albuterol', 'Asthma', 'treats'),
+        ('wheezing', 'Asthma', 'manifestation_of'),
+        ('shortness of breath', 'Asthma', 'manifestation_of'),
+        ('Omeprazole', 'GERD', 'treats'),
+        ('heartburn', 'GERD', 'manifestation_of'),
+        ('acid reflux', 'GERD', 'manifestation_of'),
+        ('Ibuprofen', 'Arthritis', 'treats'),
+        ('joint pain', 'Arthritis', 'manifestation_of'),
+        ('stiffness', 'Arthritis', 'manifestation_of'),
+        ('Sertraline', 'Depression', 'treats'),
+        ('fatigue', 'Depression', 'manifestation_of'),
+        ('sadness', 'Depression', 'manifestation_of'),
+        ('Alprazolam', 'Anxiety', 'treats'),
+        ('palpitations', 'Anxiety', 'manifestation_of'),
+        ('sweating', 'Anxiety', 'manifestation_of'),
+        ('Atorvastatin', 'High Cholesterol', 'treats'),
+        ('chest tightness', 'High Cholesterol', 'manifestation_of'),
+        ('fatigue', 'High Cholesterol', 'manifestation_of'),
+        ('Sumatriptan', 'Migraine', 'treats'),
+        ('throbbing headache', 'Migraine', 'manifestation_of'),
+        ('nausea', 'Migraine', 'manifestation_of'),
+        ('Levothyroxine', 'Hypothyroidism', 'treats'),
+        ('weight gain', 'Hypothyroidism', 'manifestation_of'),
+        ('lethargy', 'Hypothyroidism', 'manifestation_of'),
+        ('Melatonin', 'Insomnia', 'treats'),
+        ('sleeplessness', 'Insomnia', 'manifestation_of'),
+        ('fatigue', 'Insomnia', 'manifestation_of'),
+        ('Iron supplements', 'Anemia', 'treats'),
+        ('weakness', 'Anemia', 'manifestation_of'),
+        ('pale skin', 'Anemia', 'manifestation_of'),
+        ('Alendronate', 'Osteoporosis', 'treats'),
+        ('back pain', 'Osteoporosis', 'manifestation_of'),
+        ('bone fragility', 'Osteoporosis', 'manifestation_of'),
+        ('Ciprofloxacin', 'UTI', 'treats'),
+        ('painful urination', 'UTI', 'manifestation_of'),
+        ('pelvic pain', 'UTI', 'manifestation_of'),
+        ('Loratadine', 'Allergic Rhinitis', 'treats'),
+        ('sneezing', 'Allergic Rhinitis', 'manifestation_of'),
+        ('runny nose', 'Allergic Rhinitis', 'manifestation_of'),
+        ('Hydrocortisone', 'Eczema', 'treats'),
+        ('itchy skin', 'Eczema', 'manifestation_of'),
+        ('red rashes', 'Eczema', 'manifestation_of'),
+        ('Allopurinol', 'Gout', 'treats'),
+        ('toe pain', 'Gout', 'manifestation_of'),
+        ('swelling', 'Gout', 'manifestation_of'),
+        ('Benzoyl Peroxide', 'Acne', 'treats'),
+        ('facial breakouts', 'Acne', 'manifestation_of'),
+        ('redness', 'Acne', 'manifestation_of'),
+        ('Adderall', 'ADHD', 'treats'),
+        ('lack of focus', 'ADHD', 'manifestation_of'),
+        ('hyperactivity', 'ADHD', 'manifestation_of'),
+        ('Latanoprost', 'Glaucoma', 'treats'),
+        ('eye pain', 'Glaucoma', 'manifestation_of'),
+        ('vision loss', 'Glaucoma', 'manifestation_of'),
+        ('Tiotropium', 'COPD', 'treats'),
+        ('chronic cough', 'COPD', 'manifestation_of'),
+        ('breathlessness', 'COPD', 'manifestation_of'),
+        ('Amoxicillin', 'Pneumonia', 'treats'),
+        ('fever', 'Pneumonia', 'manifestation_of'),
+        ('productive cough', 'Pneumonia', 'manifestation_of'),
+        ('Penicillin', 'Strep Throat', 'treats'),
+        ('sore throat', 'Strep Throat', 'manifestation_of'),
+        ('swollen lymph nodes', 'Strep Throat', 'manifestation_of'),
+        ('Bismuth Subsalicylate', 'Food Poisoning', 'treats'),
+        ('vomiting', 'Food Poisoning', 'manifestation_of'),
+        ('diarrhea', 'Food Poisoning', 'manifestation_of'),
+        ('Ibuprofen', 'Viral infection', 'treats'),
+        ('headache', 'Viral infection', 'manifestation_of'),
+        ('fever', 'Viral infection', 'manifestation_of'),
+        ('Aspirin', 'Heart attack', 'treats'),
+        ('chest pain', 'Heart attack', 'manifestation_of'),
+        ('shortness of breath', 'Heart attack', 'manifestation_of'),
+        ('Metformin', 'Type 2 Diabetes', 'treats'),
+        ('fatigue', 'Type 2 Diabetes', 'manifestation_of'),
+        ('thirst', 'Type 2 Diabetes', 'manifestation_of')
     ]
 
     try:
@@ -370,18 +482,13 @@ def _build_mock_graph() -> nx.DiGraph:
                 G.add_edge(term_to_cui[src], term_to_cui[tgt], rel=rel)
     except Exception as e:
         print(f"[Graph] Error building expanded mock graph: {e}")
-        # Simplest possible fallback if linker crashes during startup
         G.add_node("C0018681", name="Headache", type_l1="Symptom")
 
     return G
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Graph context helpers
-# ──────────────────────────────────────────────────────────────────────────────
 
 def get_graph_context(G: nx.DiGraph, cui: str) -> dict:
-    """Return 1-hop outgoing and incoming edges for a CUI node."""
     if cui not in G:
         return {"in_graph": False, "outgoing": [], "incoming": []}
     outgoing = [
@@ -398,7 +505,6 @@ def get_graph_context(G: nx.DiGraph, cui: str) -> dict:
 
 
 def faiss_similar(embeddings: dict, query_cui: str, top_k: int = 5) -> list[dict]:
-    """Cosine similarity search over in-memory embeddings."""
     if not embeddings or query_cui not in embeddings:
         return []
 
@@ -420,35 +526,8 @@ def faiss_similar(embeddings: dict, query_cui: str, top_k: int = 5) -> list[dict
     return results
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Main builder
-# ──────────────────────────────────────────────────────────────────────────────
 
 def build_patient_subgraph(raw_text: str, patient_id: str = None) -> dict:
-    """
-    Entry point for Phase 5's Ollama CoT prompt builder.
-
-    1. Extract entities via Phase 2 NER (real model or mock fallback)
-    2. Link entities to UMLS CUIs
-    3. Fetch 1-hop KG context + FAISS similar concepts
-    4. Score nodes (direct/neighbour/similar)
-    5. Persist to SQLite via PatientDB
-    6. Return the full accumulated subgraph context
-
-    Args:
-        raw_text:    Patient's raw query string
-        patient_id:  Patient session ID (auto-generated if None)
-
-    Returns:
-        {
-            "patient_id": str,
-            "input_text": str,
-            "new_entities": [...],
-            "subgraph_context": [...],  # full accumulated context for LLM
-            "node_count": int,
-            "edge_count": int,
-        }
-    """
     if patient_id is None:
         patient_id = str(uuid.uuid4())
 
@@ -458,7 +537,6 @@ def build_patient_subgraph(raw_text: str, patient_id: str = None) -> dict:
     embeddings = _get_embeddings()
     db         = _get_patient_db()
 
-    # ── Step 1: NER extraction ────────────────────────────────────────────
     raw_entities = ner.extract(raw_text)
     if not raw_entities:
         full_context = db.get_subgraph_json(patient_id)
@@ -484,7 +562,6 @@ def build_patient_subgraph(raw_text: str, patient_id: str = None) -> dict:
 
     print(f"[NER] Extracted {len(raw_entities)} entities: {[e['text'] for e in raw_entities]}")
 
-    # ── Step 2: Link to CUIs ─────────────────────────────────────────────
     linked_entities = []
     for ent in raw_entities:
         results = linker.link(ent["text"], top_k=1)
@@ -513,7 +590,6 @@ def build_patient_subgraph(raw_text: str, patient_id: str = None) -> dict:
             "edge_count": 0,
         }
 
-    # ── Step 3 + 4: Build subgraph nodes and edges with scoring ───────────
     new_nodes = []
     new_edges = []
     seen_cuis = set()
@@ -522,7 +598,6 @@ def build_patient_subgraph(raw_text: str, patient_id: str = None) -> dict:
         cui = entity["cui"]
         link_score = entity["link_score"]
 
-        # Direct mention node
         node_data = G.nodes.get(cui, {})
         new_nodes.append({
             "cui":     cui,
@@ -534,7 +609,6 @@ def build_patient_subgraph(raw_text: str, patient_id: str = None) -> dict:
         })
         seen_cuis.add(cui)
 
-        # 1-hop neighbours
         gc = get_graph_context(G, cui)
         for out_rel in gc.get("outgoing", []):
             tgt_cui = out_rel["target_cui"]
@@ -574,7 +648,6 @@ def build_patient_subgraph(raw_text: str, patient_id: str = None) -> dict:
                 "rel":        in_rel["rel"],
             })
 
-        # FAISS similar concepts
         similar = faiss_similar(embeddings, cui, top_k=3)
         for s in similar:
             s_cui = s["cui"]
@@ -590,11 +663,9 @@ def build_patient_subgraph(raw_text: str, patient_id: str = None) -> dict:
                 })
                 seen_cuis.add(s_cui)
 
-    # ── Step 5: Persist to SQLite ─────────────────────────────────────────
     db.merge_subgraph(patient_id, new_nodes, new_edges)
     print(f"[DB] Merged {len(new_nodes)} nodes, {len(new_edges)} edges for patient {patient_id}")
 
-    # ── Step 6: Return full accumulated subgraph ──────────────────────────
     full_context = db.get_subgraph_json(patient_id)
 
     return {
@@ -607,9 +678,6 @@ def build_patient_subgraph(raw_text: str, patient_id: str = None) -> dict:
     }
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# CLI self-test
-# ──────────────────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Patient Subgraph Builder")

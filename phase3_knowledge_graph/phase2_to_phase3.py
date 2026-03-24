@@ -1,28 +1,3 @@
-"""
-phase2_to_phase3.py  — Phase 2 → Phase 3 Bridge
--------------------------------------------------
-Connects the Phase 2 HierarchicalBioBert NER model output directly to the
-Phase 3 Knowledge Graph + Entity Linker.
-
-Flow:
-  Raw text  →  [Phase 2 NER]  →  entity text spans + L1 labels
-            →  [Entity Linker]  →  UMLS CUIs
-            →  [Phase 3 Graph]  →  neighbourhood context
-            →  structured JSON ready for Phase 4/5 LLM pipeline
-
-Usage:
-  # Mock mode (no model weights needed — uses rule-based NER)
-  python phase3_knowledge_graph/phase2_to_phase3.py --mock \\
-         --text "Patient has severe headache and fever. Doctor prescribed ibuprofen."
-
-  # Real mode (requires saved model from Phase 2 Colab training)
-  python phase3_knowledge_graph/phase2_to_phase3.py \\
-         --model phase2_ner_model/biobert_hierarchical_ner \\
-         --text "Patient has type 2 diabetes and takes metformin."
-
-Dependencies:
-    pip install transformers torch networkx
-"""
 
 import argparse
 import json
@@ -34,12 +9,10 @@ from typing import List, Dict, Optional, Any
 import torch
 import networkx as nx
 
-# Add parent directory to sys.path so we can import Phase 3 modules
 sys.path.insert(0, str(Path(__file__).parent))
 from entity_linker import EntityLinker, DEFAULT_INDEX_DIR
 from build_graph import OUTPUT_DIR
 
-# ─── Label maps (must match train_ner.py) ────────────────────────────────────
 
 L1_ID2LABEL = {
     0: "O",
@@ -64,15 +37,8 @@ L2_ID2LABEL = {
 }
 
 
-# ─── Phase 2 NER wrapper ──────────────────────────────────────────────────────
 
 class Phase2NER:
-    """
-    Wraps the HierarchicalBioBert model from Phase 2 to produce entity spans.
-
-    If model_path is None, falls back to a simple keyword-based mock NER
-    so the pipeline can be tested without Colab-trained weights.
-    """
 
     def __init__(self, model_path: Optional[str] = None, device: Optional[str] = None):
         self.model_path = model_path
@@ -85,14 +51,10 @@ class Phase2NER:
             self._load_model()
 
     def _load_model(self):
-        """Load the Phase 2 model weights from disk."""
-        # Import here to avoid hard dependency when using mock mode
         from transformers import AutoTokenizer
-        # HierarchicalBioBert must be importable — add the phase2 dir to path
         phase2_dir = Path(__file__).parent.parent / "phase2_ner_model"
         sys.path.insert(0, str(phase2_dir))
         try:
-            # Import the model class defined in train_ner.py
             parent_dir = Path(__file__).parent.parent
             sys.path.insert(0, str(parent_dir))
             from train_ner import HierarchicalBioBert, HierarchicalNERConfig
@@ -109,18 +71,14 @@ class Phase2NER:
             print("[WARN] Falling back to mock NER.")
             self._mock = True
 
-    # ── Mock NER (keyword-based fallback) ─────────────────────────────────
 
-    # Rough clinical keyword vocabulary for mock mode
     _MOCK_VOCAB = {
-        # Symptoms
         "headache":"Symptom", "fever":"Symptom", "cough":"Symptom",
         "dyspnea":"Symptom", "fatigue":"Symptom", "nausea":"Symptom",
         "vomiting":"Symptom", "dizziness":"Symptom", "chest pain":"Symptom",
         "shortness of breath":"Symptom", "palpitations":"Symptom",
         "polyuria":"Symptom", "polydipsia":"Symptom", "vertigo":"Symptom",
         "wheezing":"Symptom", "pain":"Symptom",
-        # Diseases
         "diabetes":"Disease", "type 2 diabetes":"Disease", "type 1 diabetes":"Disease",
         "hypertension":"Disease", "heart failure":"Disease", "asthma":"Disease",
         "copd":"Disease", "pneumonia":"Disease", "stroke":"Disease",
@@ -129,14 +87,12 @@ class Phase2NER:
         "myocardial infarction":"Disease", "viral infection":"Disease",
         "hypothyroidism":"Disease", "hyperthyroidism":"Disease",
         "urinary tract infection":"Disease", "uti":"Disease",
-        # Medications
         "ibuprofen":"Medication", "metformin":"Medication", "aspirin":"Medication",
         "atorvastatin":"Medication", "lisinopril":"Medication", "digoxin":"Medication",
         "warfarin":"Medication", "insulin":"Medication", "levothyroxine":"Medication",
         "amiodarone":"Medication", "albuterol":"Medication", "salbutamol":"Medication",
         "carbamazepine":"Medication", "metoprolol":"Medication", "amlodipine":"Medication",
         "penicillin":"Medication", "ciprofloxacin":"Medication",
-        # Procedures
         "ecg":"Procedure", "mri":"Procedure", "ct scan":"Procedure",
         "angiography":"Procedure", "spirometry":"Procedure",
         "blood test":"Procedure", "urinalysis":"Procedure",
@@ -145,10 +101,8 @@ class Phase2NER:
     }
 
     def _mock_extract(self, text: str) -> List[Dict]:
-        """Simple longest-match keyword NER."""
         text_lower = text.lower()
         found = []
-        # Greedy longest match
         used_positions = set()
         for phrase in sorted(self._MOCK_VOCAB.keys(), key=len, reverse=True):
             start = 0
@@ -171,18 +125,8 @@ class Phase2NER:
                 start = idx + 1
         return sorted(found, key=lambda x: x["start"])
 
-    # ── Real NER (HierarchicalBioBert model) ──────────────────────────────
 
     def _model_extract(self, text: str) -> List[Dict]:
-        """
-        Run HierarchicalBioBert on one text string and decode BIO spans.
-
-        The model outputs:
-          logits_level_1: [batch, seq_len, 5]   → B/I/O + DIS/SYM/MED/PRO
-          logits_level_2: [batch, seq_len, 11]  → sub-type within L1
-
-        We use argmax and a simple BIO span decoder.
-        """
         tokenized = self.tokenizer(
             text,
             return_tensors="pt",
@@ -199,7 +143,6 @@ class Phase2NER:
         preds_l1 = output["logits_level_1"][0].argmax(dim=-1).cpu().tolist()
         preds_l2 = output["logits_level_2"][0].argmax(dim=-1).cpu().tolist()
 
-        # Decode spans from subword tokens
         entities = []
         current_span = None
 
@@ -208,7 +151,7 @@ class Phase2NER:
             l2    = L2_ID2LABEL.get(l2_id, "O")
             start_char, end_char = offset_mapping[i]
 
-            if start_char == end_char:          # special token [CLS], [SEP]
+            if start_char == end_char:
                 if current_span:
                     entities.append(current_span)
                     current_span = None
@@ -220,7 +163,6 @@ class Phase2NER:
                     current_span = None
             else:
                 if current_span and current_span["label"] == label:
-                    # Extend current span
                     current_span["end"]  = end_char
                     current_span["text"] = text[current_span["start"]:end_char]
                 else:
@@ -240,34 +182,15 @@ class Phase2NER:
 
         return entities
 
-    # ── Public API ─────────────────────────────────────────────────────────
 
     def extract(self, text: str) -> List[Dict]:
-        """
-        Extract clinical entities from raw text.
-
-        Returns:
-          List of dicts: [{"text", "label", "type_l2", "start", "end", "conf_l1"}, ...]
-        """
         if self._mock:
             return self._mock_extract(text)
         return self._model_extract(text)
 
 
-# ─── Graph query helpers ──────────────────────────────────────────────────────
 
 def query_graph(G: nx.DiGraph, cui: str, hops: int = 1) -> Dict[str, Any]:
-    """
-    Return the immediate neighbourhood of a CUI node in the graph.
-
-    Args:
-        G:    Knowledge graph
-        cui:  UMLS CUI to look up
-        hops: Number of hops to traverse (1 = direct neighbours only)
-
-    Returns:
-        {"node": {...}, "outgoing": [...], "incoming": [...]}
-    """
     if cui not in G:
         return {"node": None, "outgoing": [], "incoming": []}
 
@@ -294,12 +217,8 @@ def query_graph(G: nx.DiGraph, cui: str, hops: int = 1) -> Dict[str, Any]:
     return {"node": node_data, "outgoing": outgoing, "incoming": incoming}
 
 
-# ─── Full pipeline ────────────────────────────────────────────────────────────
 
 class Phase2to3Pipeline:
-    """
-    End-to-end bridge: raw text → NER → entity linking → graph context.
-    """
 
     def __init__(
         self,
@@ -308,10 +227,8 @@ class Phase2to3Pipeline:
         graph_dir:  Path = OUTPUT_DIR,
         mock_linker: bool = False,
     ):
-        # Phase 2 NER
         self.ner = Phase2NER(model_path=model_path)
 
-        # Entity linker
         if mock_linker or model_path is None:
             from update_graph import MockEntityLinker
             self.linker = MockEntityLinker()
@@ -320,7 +237,6 @@ class Phase2to3Pipeline:
             self.linker = EntityLinker()
             self.linker.load_index(linker_dir)
 
-        # Phase 3 graph
         graph_path = Path(graph_dir) / "knowledge_graph.gpickle"
         if not graph_path.exists():
             print(f"[ERROR] Graph not found at {graph_path}. Run build_graph.py --mock first.")
@@ -330,36 +246,13 @@ class Phase2to3Pipeline:
         print(f"Graph loaded: {self.G.number_of_nodes()} nodes, {self.G.number_of_edges()} edges")
 
     def run(self, text: str) -> Dict[str, Any]:
-        """
-        Process a raw clinical text string end-to-end.
-
-        Returns a structured result dict ready for Phase 4/5:
-        {
-          "input_text": str,
-          "entities": [
-            {
-              "text":      "ibuprofen",
-              "label":     "Medication",
-              "cui":       "C0020740",
-              "cui_name":  "Ibuprofen",
-              "link_score": 1.0,
-              "graph_context": {
-                 "outgoing": [...],    # what this concept treats / causes
-                 "incoming": [...],    # what manifests as / causes this concept
-              }
-            }, ...
-          ]
-        }
-        """
         print(f"\nProcessing: {text!r}")
 
-        # Step 1 — Phase 2 NER
         raw_entities = self.ner.extract(text)
         print(f"  NER found {len(raw_entities)} entities:")
         for e in raw_entities:
             print(f"    [{e['label']}] {e['text']!r}  (conf={e.get('conf_l1',1.0):.2f})")
 
-        # Step 2 — Entity linking
         results = []
         for ent in raw_entities:
             linked = self.linker.link(ent["text"], top_k=1)
@@ -368,7 +261,6 @@ class Phase2to3Pipeline:
                 continue
             best = linked[0]
 
-            # Step 3 — Graph context lookup
             ctx = query_graph(self.G, best["cui"])
             results.append({
                 "text":         ent["text"],
@@ -388,7 +280,6 @@ class Phase2to3Pipeline:
         return output
 
 
-# ─── Pretty printer ──────────────────────────────────────────────────────────
 
 def pretty_print(result: Dict):
     print("\n" + "═" * 60)
@@ -411,7 +302,6 @@ def pretty_print(result: Dict):
     print("\n" + "═" * 60)
 
 
-# ─── CLI ─────────────────────────────────────────────────────────────────────
 
 def main():
     parser = argparse.ArgumentParser(description="Phase 2 → Phase 3 Bridge Pipeline")

@@ -1,21 +1,3 @@
-"""
-entity_linker.py  — Phase 3: Knowledge Graph
----------------------------------------------
-Resolves raw entity text strings (e.g. "bad headache") to UMLS CUIs
-using SapBERT embeddings + a FAISS nearest-neighbour index.
-
-Workflow:
-  1.  Build index : EntityLinker.build_index(cui_list, name_list)
-        - Encodes every canonical UMLS name with SapBERT
-        - Stores vectors in a FAISS flat-IP (cosine) index
-        - Saves index + metadata to disk
-  2.  Load index  : EntityLinker.load_index(path)
-  3.  Query       : EntityLinker.link(text) → {"cui": ..., "name": ..., "score": ...}
-
-Dependencies:
-    pip install transformers torch faiss-cpu numpy
-    (use faiss-gpu on Colab/GPU machines)
-"""
 
 import os
 import json
@@ -26,40 +8,24 @@ from typing import List, Dict, Optional
 logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
 logger = logging.getLogger(__name__)
 
-# ─── Constants ────────────────────────────────────────────────────────────────
 
 SAPBERT_MODEL = "cambridgeltl/SapBERT-from-PubMedBERT-fulltext"
-EMBED_DIM     = 768          # SapBERT output dimension
+EMBED_DIM     = 768
 DEFAULT_INDEX_DIR = Path("phase3_knowledge_graph/sapbert_faiss_index")
 
 
-# ─── EntityLinker ─────────────────────────────────────────────────────────────
 
 class EntityLinker:
-    """
-    SapBERT + FAISS entity normaliser.
-
-    Usage (build once, then reuse):
-    --------------------------------
-    linker = EntityLinker()
-    linker.build_index(cui_list, name_list, save_dir="sapbert_faiss_index")
-
-    linker2 = EntityLinker()
-    linker2.load_index("sapbert_faiss_index")
-    result = linker2.link("ibuprofen")
-    # -> {"cui": "C0020740", "name": "Ibuprofen", "score": 0.97}
-    """
 
     def __init__(self, model_name: str = SAPBERT_MODEL, device: Optional[str] = None):
         self.model_name = model_name
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.tokenizer = None
         self.model     = None
-        self.index     = None          # faiss.IndexFlatIP
+        self.index     = None
         self.cui_list: List[str] = []
         self.name_list: List[str] = []
 
-    # ── Private helpers ────────────────────────────────────────────────────
 
     def _load_model(self):
         if self.model is None:
@@ -71,7 +37,6 @@ class EntityLinker:
             self.model.eval()
 
     def _encode(self, texts: List[str], batch_size: int = 128):
-        """Encode a list of strings → L2-normalised float32 numpy array."""
         import numpy as np
         import faiss
         import torch
@@ -88,18 +53,15 @@ class EntityLinker:
             ).to(self.device)
             with torch.no_grad():
                 output = self.model(**encoded)
-                # CLS token embedding → SapBERT paper recommendation
                 vecs = output.last_hidden_state[:, 0, :].cpu().numpy()
             all_vecs.append(vecs)
             if i % (batch_size * 10) == 0:
                 logger.info("  Encoded %d / %d concepts", i, len(texts))
 
         vecs = np.vstack(all_vecs).astype("float32")
-        # L2-normalise so inner product == cosine similarity
         faiss.normalize_L2(vecs)
         return vecs
 
-    # ── Public API ─────────────────────────────────────────────────────────
 
     def build_index(
         self,
@@ -108,15 +70,6 @@ class EntityLinker:
         save_dir: Path = DEFAULT_INDEX_DIR,
         batch_size: int = 128,
     ):
-        """
-        Encode all UMLS canonical names and build a FAISS flat-IP index.
-
-        Args:
-            cui_list:  Parallel list of UMLS CUIs   e.g. ["C0018681", ...]
-            name_list: Parallel list of concept names e.g. ["Headache", ...]
-            save_dir:  Directory to persist the index + metadata
-            batch_size: Encoding batch size
-        """
         import faiss
         assert len(cui_list) == len(name_list), "CUI and name lists must be the same length"
         self.cui_list  = cui_list
@@ -138,7 +91,6 @@ class EntityLinker:
         logger.info("Index saved to %s", save_dir)
 
     def load_index(self, save_dir: Path = DEFAULT_INDEX_DIR):
-        """Load a previously built FAISS index from disk."""
         import faiss
         save_dir = Path(save_dir)
         logger.info("Loading FAISS index from %s …", save_dir)
@@ -150,19 +102,9 @@ class EntityLinker:
         logger.info("Loaded %d concepts from index", self.index.ntotal)
 
     def link(self, text: str, top_k: int = 1) -> List[Dict]:
-        """
-        Link a raw text string to UMLS CUI(s).
-
-        Args:
-            text:  e.g. "bad headache" or "ibuprofen"
-            top_k: number of candidates to return
-
-        Returns:
-            List of dicts: [{"cui": str, "name": str, "score": float}, ...]
-        """
         if self.index is None:
             raise RuntimeError("Index not loaded. Call build_index() or load_index() first.")
-        vec = self._encode([text])          # shape (1, 768), already L2-normalised
+        vec = self._encode([text])
         scores, idxs = self.index.search(vec, top_k)
         results = []
         for score, idx in zip(scores[0], idxs[0]):
@@ -174,11 +116,10 @@ class EntityLinker:
         return results
 
     def link_batch(self, texts: List[str], top_k: int = 1) -> List[List[Dict]]:
-        """Link a batch of texts efficiently."""
         if self.index is None:
             raise RuntimeError("Index not loaded.")
         vecs = self._encode(texts)
-        scores_all, idxs_all = self.index.search(vecs, top_k)  # noqa: faiss loaded inside _encode
+        scores_all, idxs_all = self.index.search(vecs, top_k)
         results = []
         for scores, idxs in zip(scores_all, idxs_all):
             row = [
@@ -189,10 +130,8 @@ class EntityLinker:
         return results
 
 
-# ─── Quick smoke-test ──────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    # Tiny mock: build an index from 5 concepts, then query it
     mock_cuis  = ["C0018681", "C0015967", "C0042029", "C0020740", "C0011849"]
     mock_names = ["Headache", "Fever", "Viral Infection", "Ibuprofen", "Diabetes Mellitus"]
 

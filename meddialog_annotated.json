@@ -62,5 +62,1253 @@
         }
       ]
     }
+  },
+  {
+    "dialogue_id": "33",
+    "raw_text": "Patient: My Migraine is getting worse, especially the throbbing headache.\nDoctor: We should adjust your dose of Sumatriptan to manage the throbbing headache.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Migraine",
+          "label": "Disease"
+        },
+        {
+          "text": "Sumatriptan",
+          "label": "Medication"
+        },
+        {
+          "text": "throbbing headache",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "63",
+    "raw_text": "Patient: I've had severe itchy skin since yesterday.\nDoctor: It's likely Eczema. You can take Hydrocortisone to reduce the itchy skin.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Eczema",
+          "label": "Disease"
+        },
+        {
+          "text": "Hydrocortisone",
+          "label": "Medication"
+        },
+        {
+          "text": "itchy skin",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "26",
+    "raw_text": "Patient: I need a refill for my Alprazolam. It really helps with my Anxiety.\nDoctor: Certainly. Keep taking Alprazolam to prevent palpitations.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Anxiety",
+          "label": "Disease"
+        },
+        {
+          "text": "Alprazolam",
+          "label": "Medication"
+        },
+        {
+          "text": "palpitations",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "14",
+    "raw_text": "Patient: I need a refill for my Omeprazole. It really helps with my GERD.\nDoctor: Certainly. Keep taking Omeprazole to prevent heartburn.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "GERD",
+          "label": "Disease"
+        },
+        {
+          "text": "Omeprazole",
+          "label": "Medication"
+        },
+        {
+          "text": "heartburn",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "83",
+    "raw_text": "Patient: I've had severe chronic cough since yesterday.\nDoctor: It's likely COPD. You can take Tiotropium to reduce the chronic cough.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "COPD",
+          "label": "Disease"
+        },
+        {
+          "text": "Tiotropium",
+          "label": "Medication"
+        },
+        {
+          "text": "chronic cough",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "18",
+    "raw_text": "Patient: I need a refill for my Ibuprofen. It really helps with my Arthritis.\nDoctor: Certainly. Keep taking Ibuprofen to prevent joint pain.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Arthritis",
+          "label": "Disease"
+        },
+        {
+          "text": "Ibuprofen",
+          "label": "Medication"
+        },
+        {
+          "text": "joint pain",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "72",
+    "raw_text": "Patient: I've been having frequent lack of focus and hyperactivity.\nDoctor: This could be a sign of ADHD. I recommend starting Adderall.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "ADHD",
+          "label": "Disease"
+        },
+        {
+          "text": "Adderall",
+          "label": "Medication"
+        },
+        {
+          "text": "lack of focus",
+          "label": "Symptom"
+        },
+        {
+          "text": "hyperactivity",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "92",
+    "raw_text": "Patient: I've been having frequent vomiting and diarrhea.\nDoctor: This could be a sign of Food Poisoning. I recommend starting Bismuth Subsalicylate.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Food Poisoning",
+          "label": "Disease"
+        },
+        {
+          "text": "Bismuth Subsalicylate",
+          "label": "Medication"
+        },
+        {
+          "text": "vomiting",
+          "label": "Symptom"
+        },
+        {
+          "text": "diarrhea",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "50",
+    "raw_text": "Patient: I need a refill for my Alendronate. It really helps with my Osteoporosis.\nDoctor: Certainly. Keep taking Alendronate to prevent back pain.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Osteoporosis",
+          "label": "Disease"
+        },
+        {
+          "text": "Alendronate",
+          "label": "Medication"
+        },
+        {
+          "text": "back pain",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "31",
+    "raw_text": "Patient: I've had severe chest tightness since yesterday.\nDoctor: It's likely High Cholesterol. You can take Atorvastatin to reduce the chest tightness.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "High Cholesterol",
+          "label": "Disease"
+        },
+        {
+          "text": "Atorvastatin",
+          "label": "Medication"
+        },
+        {
+          "text": "chest tightness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "47",
+    "raw_text": "Patient: I've had severe weakness since yesterday.\nDoctor: It's likely Anemia. You can take Iron supplements to reduce the weakness.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Anemia",
+          "label": "Disease"
+        },
+        {
+          "text": "Iron supplements",
+          "label": "Medication"
+        },
+        {
+          "text": "weakness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "16",
+    "raw_text": "Patient: I've been having frequent joint pain and stiffness.\nDoctor: This could be a sign of Arthritis. I recommend starting Ibuprofen.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Arthritis",
+          "label": "Disease"
+        },
+        {
+          "text": "Ibuprofen",
+          "label": "Medication"
+        },
+        {
+          "text": "joint pain",
+          "label": "Symptom"
+        },
+        {
+          "text": "stiffness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "62",
+    "raw_text": "Patient: I need a refill for my Hydrocortisone. It really helps with my Eczema.\nDoctor: Certainly. Keep taking Hydrocortisone to prevent itchy skin.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Eczema",
+          "label": "Disease"
+        },
+        {
+          "text": "Hydrocortisone",
+          "label": "Medication"
+        },
+        {
+          "text": "itchy skin",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "81",
+    "raw_text": "Patient: My COPD is getting worse, especially the chronic cough.\nDoctor: We should adjust your dose of Tiotropium to manage the chronic cough.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "COPD",
+          "label": "Disease"
+        },
+        {
+          "text": "Tiotropium",
+          "label": "Medication"
+        },
+        {
+          "text": "chronic cough",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "90",
+    "raw_text": "Patient: I need a refill for my Penicillin. It really helps with my Strep Throat.\nDoctor: Certainly. Keep taking Penicillin to prevent sore throat.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Strep Throat",
+          "label": "Disease"
+        },
+        {
+          "text": "Penicillin",
+          "label": "Medication"
+        },
+        {
+          "text": "sore throat",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "53",
+    "raw_text": "Patient: My UTI is getting worse, especially the painful urination.\nDoctor: We should adjust your dose of Ciprofloxacin to manage the painful urination.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "UTI",
+          "label": "Disease"
+        },
+        {
+          "text": "Ciprofloxacin",
+          "label": "Medication"
+        },
+        {
+          "text": "painful urination",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "52",
+    "raw_text": "Patient: I've been having frequent painful urination and pelvic pain.\nDoctor: This could be a sign of UTI. I recommend starting Ciprofloxacin.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "UTI",
+          "label": "Disease"
+        },
+        {
+          "text": "Ciprofloxacin",
+          "label": "Medication"
+        },
+        {
+          "text": "painful urination",
+          "label": "Symptom"
+        },
+        {
+          "text": "pelvic pain",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "42",
+    "raw_text": "Patient: I need a refill for my Melatonin. It really helps with my Insomnia.\nDoctor: Certainly. Keep taking Melatonin to prevent sleeplessness.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Insomnia",
+          "label": "Disease"
+        },
+        {
+          "text": "Melatonin",
+          "label": "Medication"
+        },
+        {
+          "text": "sleeplessness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "46",
+    "raw_text": "Patient: I need a refill for my Iron supplements. It really helps with my Anemia.\nDoctor: Certainly. Keep taking Iron supplements to prevent weakness.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Anemia",
+          "label": "Disease"
+        },
+        {
+          "text": "Iron supplements",
+          "label": "Medication"
+        },
+        {
+          "text": "weakness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "93",
+    "raw_text": "Patient: My Food Poisoning is getting worse, especially the vomiting.\nDoctor: We should adjust your dose of Bismuth Subsalicylate to manage the vomiting.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Food Poisoning",
+          "label": "Disease"
+        },
+        {
+          "text": "Bismuth Subsalicylate",
+          "label": "Medication"
+        },
+        {
+          "text": "vomiting",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "11",
+    "raw_text": "Patient: I've had severe wheezing since yesterday.\nDoctor: It's likely Asthma. You can take Albuterol to reduce the wheezing.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Asthma",
+          "label": "Disease"
+        },
+        {
+          "text": "Albuterol",
+          "label": "Medication"
+        },
+        {
+          "text": "wheezing",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "94",
+    "raw_text": "Patient: I need a refill for my Bismuth Subsalicylate. It really helps with my Food Poisoning.\nDoctor: Certainly. Keep taking Bismuth Subsalicylate to prevent vomiting.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Food Poisoning",
+          "label": "Disease"
+        },
+        {
+          "text": "Bismuth Subsalicylate",
+          "label": "Medication"
+        },
+        {
+          "text": "vomiting",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "82",
+    "raw_text": "Patient: I need a refill for my Tiotropium. It really helps with my COPD.\nDoctor: Certainly. Keep taking Tiotropium to prevent chronic cough.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "COPD",
+          "label": "Disease"
+        },
+        {
+          "text": "Tiotropium",
+          "label": "Medication"
+        },
+        {
+          "text": "chronic cough",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "69",
+    "raw_text": "Patient: My Acne is getting worse, especially the facial breakouts.\nDoctor: We should adjust your dose of Benzoyl Peroxide to manage the facial breakouts.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Acne",
+          "label": "Disease"
+        },
+        {
+          "text": "Benzoyl Peroxide",
+          "label": "Medication"
+        },
+        {
+          "text": "facial breakouts",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "77",
+    "raw_text": "Patient: My Glaucoma is getting worse, especially the eye pain.\nDoctor: We should adjust your dose of Latanoprost to manage the eye pain.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Glaucoma",
+          "label": "Disease"
+        },
+        {
+          "text": "Latanoprost",
+          "label": "Medication"
+        },
+        {
+          "text": "eye pain",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "54",
+    "raw_text": "Patient: I need a refill for my Ciprofloxacin. It really helps with my UTI.\nDoctor: Certainly. Keep taking Ciprofloxacin to prevent painful urination.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "UTI",
+          "label": "Disease"
+        },
+        {
+          "text": "Ciprofloxacin",
+          "label": "Medication"
+        },
+        {
+          "text": "painful urination",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "68",
+    "raw_text": "Patient: I've been having frequent facial breakouts and redness.\nDoctor: This could be a sign of Acne. I recommend starting Benzoyl Peroxide.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Acne",
+          "label": "Disease"
+        },
+        {
+          "text": "Benzoyl Peroxide",
+          "label": "Medication"
+        },
+        {
+          "text": "facial breakouts",
+          "label": "Symptom"
+        },
+        {
+          "text": "redness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "7",
+    "raw_text": "Patient: I've had severe dizziness since yesterday.\nDoctor: It's likely Hypertension. You can take Lisinopril to reduce the dizziness.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Hypertension",
+          "label": "Disease"
+        },
+        {
+          "text": "Lisinopril",
+          "label": "Medication"
+        },
+        {
+          "text": "dizziness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "5",
+    "raw_text": "Patient: My Hypertension is getting worse, especially the dizziness.\nDoctor: We should adjust your dose of Lisinopril to manage the dizziness.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Hypertension",
+          "label": "Disease"
+        },
+        {
+          "text": "Lisinopril",
+          "label": "Medication"
+        },
+        {
+          "text": "dizziness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "71",
+    "raw_text": "Patient: I've had severe facial breakouts since yesterday.\nDoctor: It's likely Acne. You can take Benzoyl Peroxide to reduce the facial breakouts.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Acne",
+          "label": "Disease"
+        },
+        {
+          "text": "Benzoyl Peroxide",
+          "label": "Medication"
+        },
+        {
+          "text": "facial breakouts",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "80",
+    "raw_text": "Patient: I've been having frequent chronic cough and breathlessness.\nDoctor: This could be a sign of COPD. I recommend starting Tiotropium.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "COPD",
+          "label": "Disease"
+        },
+        {
+          "text": "Tiotropium",
+          "label": "Medication"
+        },
+        {
+          "text": "chronic cough",
+          "label": "Symptom"
+        },
+        {
+          "text": "breathlessness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "20",
+    "raw_text": "Patient: I've been having frequent fatigue and sadness.\nDoctor: This could be a sign of Depression. I recommend starting Sertraline.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Depression",
+          "label": "Disease"
+        },
+        {
+          "text": "Sertraline",
+          "label": "Medication"
+        },
+        {
+          "text": "fatigue",
+          "label": "Symptom"
+        },
+        {
+          "text": "sadness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "64",
+    "raw_text": "Patient: I've been having frequent toe pain and swelling.\nDoctor: This could be a sign of Gout. I recommend starting Allopurinol.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Gout",
+          "label": "Disease"
+        },
+        {
+          "text": "Allopurinol",
+          "label": "Medication"
+        },
+        {
+          "text": "toe pain",
+          "label": "Symptom"
+        },
+        {
+          "text": "swelling",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "75",
+    "raw_text": "Patient: I've had severe lack of focus since yesterday.\nDoctor: It's likely ADHD. You can take Adderall to reduce the lack of focus.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "ADHD",
+          "label": "Disease"
+        },
+        {
+          "text": "Adderall",
+          "label": "Medication"
+        },
+        {
+          "text": "lack of focus",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "51",
+    "raw_text": "Patient: I've had severe back pain since yesterday.\nDoctor: It's likely Osteoporosis. You can take Alendronate to reduce the back pain.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Osteoporosis",
+          "label": "Disease"
+        },
+        {
+          "text": "Alendronate",
+          "label": "Medication"
+        },
+        {
+          "text": "back pain",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "17",
+    "raw_text": "Patient: My Arthritis is getting worse, especially the joint pain.\nDoctor: We should adjust your dose of Ibuprofen to manage the joint pain.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Arthritis",
+          "label": "Disease"
+        },
+        {
+          "text": "Ibuprofen",
+          "label": "Medication"
+        },
+        {
+          "text": "joint pain",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "4",
+    "raw_text": "Patient: I've been having frequent dizziness and blurred vision.\nDoctor: This could be a sign of Hypertension. I recommend starting Lisinopril.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Hypertension",
+          "label": "Disease"
+        },
+        {
+          "text": "Lisinopril",
+          "label": "Medication"
+        },
+        {
+          "text": "dizziness",
+          "label": "Symptom"
+        },
+        {
+          "text": "blurred vision",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "35",
+    "raw_text": "Patient: I've had severe throbbing headache since yesterday.\nDoctor: It's likely Migraine. You can take Sumatriptan to reduce the throbbing headache.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Migraine",
+          "label": "Disease"
+        },
+        {
+          "text": "Sumatriptan",
+          "label": "Medication"
+        },
+        {
+          "text": "throbbing headache",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "95",
+    "raw_text": "Patient: I've had severe vomiting since yesterday.\nDoctor: It's likely Food Poisoning. You can take Bismuth Subsalicylate to reduce the vomiting.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Food Poisoning",
+          "label": "Disease"
+        },
+        {
+          "text": "Bismuth Subsalicylate",
+          "label": "Medication"
+        },
+        {
+          "text": "vomiting",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "57",
+    "raw_text": "Patient: My Allergic Rhinitis is getting worse, especially the sneezing.\nDoctor: We should adjust your dose of Loratadine to manage the sneezing.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Allergic Rhinitis",
+          "label": "Disease"
+        },
+        {
+          "text": "Loratadine",
+          "label": "Medication"
+        },
+        {
+          "text": "sneezing",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "86",
+    "raw_text": "Patient: I need a refill for my Amoxicillin. It really helps with my Pnemonia.\nDoctor: Certainly. Keep taking Amoxicillin to prevent fever.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Pnemonia",
+          "label": "Disease"
+        },
+        {
+          "text": "Amoxicillin",
+          "label": "Medication"
+        },
+        {
+          "text": "fever",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "34",
+    "raw_text": "Patient: I need a refill for my Sumatriptan. It really helps with my Migraine.\nDoctor: Certainly. Keep taking Sumatriptan to prevent throbbing headache.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Migraine",
+          "label": "Disease"
+        },
+        {
+          "text": "Sumatriptan",
+          "label": "Medication"
+        },
+        {
+          "text": "throbbing headache",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "9",
+    "raw_text": "Patient: My Asthma is getting worse, especially the wheezing.\nDoctor: We should adjust your dose of Albuterol to manage the wheezing.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Asthma",
+          "label": "Disease"
+        },
+        {
+          "text": "Albuterol",
+          "label": "Medication"
+        },
+        {
+          "text": "wheezing",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "45",
+    "raw_text": "Patient: My Anemia is getting worse, especially the weakness.\nDoctor: We should adjust your dose of Iron supplements to manage the weakness.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Anemia",
+          "label": "Disease"
+        },
+        {
+          "text": "Iron supplements",
+          "label": "Medication"
+        },
+        {
+          "text": "weakness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "24",
+    "raw_text": "Patient: I've been having frequent palpitations and sweating.\nDoctor: This could be a sign of Anxiety. I recommend starting Alprazolam.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Anxiety",
+          "label": "Disease"
+        },
+        {
+          "text": "Alprazolam",
+          "label": "Medication"
+        },
+        {
+          "text": "palpitations",
+          "label": "Symptom"
+        },
+        {
+          "text": "sweating",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "85",
+    "raw_text": "Patient: My Pnemonia is getting worse, especially the fever.\nDoctor: We should adjust your dose of Amoxicillin to manage the fever.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Pnemonia",
+          "label": "Disease"
+        },
+        {
+          "text": "Amoxicillin",
+          "label": "Medication"
+        },
+        {
+          "text": "fever",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "65",
+    "raw_text": "Patient: My Gout is getting worse, especially the toe pain.\nDoctor: We should adjust your dose of Allopurinol to manage the toe pain.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Gout",
+          "label": "Disease"
+        },
+        {
+          "text": "Allopurinol",
+          "label": "Medication"
+        },
+        {
+          "text": "toe pain",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "74",
+    "raw_text": "Patient: I need a refill for my Adderall. It really helps with my ADHD.\nDoctor: Certainly. Keep taking Adderall to prevent lack of focus.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "ADHD",
+          "label": "Disease"
+        },
+        {
+          "text": "Adderall",
+          "label": "Medication"
+        },
+        {
+          "text": "lack of focus",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "41",
+    "raw_text": "Patient: My Insomnia is getting worse, especially the sleeplessness.\nDoctor: We should adjust your dose of Melatonin to manage the sleeplessness.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Insomnia",
+          "label": "Disease"
+        },
+        {
+          "text": "Melatonin",
+          "label": "Medication"
+        },
+        {
+          "text": "sleeplessness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "87",
+    "raw_text": "Patient: I've had severe fever since yesterday.\nDoctor: It's likely Pnemonia. You can take Amoxicillin to reduce the fever.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Pnemonia",
+          "label": "Disease"
+        },
+        {
+          "text": "Amoxicillin",
+          "label": "Medication"
+        },
+        {
+          "text": "fever",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "22",
+    "raw_text": "Patient: I need a refill for my Sertraline. It really helps with my Depression.\nDoctor: Certainly. Keep taking Sertraline to prevent fatigue.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Depression",
+          "label": "Disease"
+        },
+        {
+          "text": "Sertraline",
+          "label": "Medication"
+        },
+        {
+          "text": "fatigue",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "13",
+    "raw_text": "Patient: My GERD is getting worse, especially the heartburn.\nDoctor: We should adjust your dose of Omeprazole to manage the heartburn.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "GERD",
+          "label": "Disease"
+        },
+        {
+          "text": "Omeprazole",
+          "label": "Medication"
+        },
+        {
+          "text": "heartburn",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "76",
+    "raw_text": "Patient: I've been having frequent eye pain and vision loss.\nDoctor: This could be a sign of Glaucoma. I recommend starting Latanoprost.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Glaucoma",
+          "label": "Disease"
+        },
+        {
+          "text": "Latanoprost",
+          "label": "Medication"
+        },
+        {
+          "text": "eye pain",
+          "label": "Symptom"
+        },
+        {
+          "text": "vision loss",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "29",
+    "raw_text": "Patient: My High Cholesterol is getting worse, especially the chest tightness.\nDoctor: We should adjust your dose of Atorvastatin to manage the chest tightness.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "High Cholesterol",
+          "label": "Disease"
+        },
+        {
+          "text": "Atorvastatin",
+          "label": "Medication"
+        },
+        {
+          "text": "chest tightness",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "58",
+    "raw_text": "Patient: I need a refill for my Loratadine. It really helps with my Allergic Rhinitis.\nDoctor: Certainly. Keep taking Loratadine to prevent sneezing.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Allergic Rhinitis",
+          "label": "Disease"
+        },
+        {
+          "text": "Loratadine",
+          "label": "Medication"
+        },
+        {
+          "text": "sneezing",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "55",
+    "raw_text": "Patient: I've had severe painful urination since yesterday.\nDoctor: It's likely UTI. You can take Ciprofloxacin to reduce the painful urination.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "UTI",
+          "label": "Disease"
+        },
+        {
+          "text": "Ciprofloxacin",
+          "label": "Medication"
+        },
+        {
+          "text": "painful urination",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "27",
+    "raw_text": "Patient: I've had severe palpitations since yesterday.\nDoctor: It's likely Anxiety. You can take Alprazolam to reduce the palpitations.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Anxiety",
+          "label": "Disease"
+        },
+        {
+          "text": "Alprazolam",
+          "label": "Medication"
+        },
+        {
+          "text": "palpitations",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "23",
+    "raw_text": "Patient: I've had severe fatigue since yesterday.\nDoctor: It's likely Depression. You can take Sertraline to reduce the fatigue.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Depression",
+          "label": "Disease"
+        },
+        {
+          "text": "Sertraline",
+          "label": "Medication"
+        },
+        {
+          "text": "fatigue",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "36",
+    "raw_text": "Patient: I've been having frequent weight gain and lethargy.\nDoctor: This could be a sign of Hypothyroidism. I recommend starting Levothyroxine.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Hypothyroidism",
+          "label": "Disease"
+        },
+        {
+          "text": "Levothyroxine",
+          "label": "Medication"
+        },
+        {
+          "text": "weight gain",
+          "label": "Symptom"
+        },
+        {
+          "text": "lethargy",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "61",
+    "raw_text": "Patient: My Eczema is getting worse, especially the itchy skin.\nDoctor: We should adjust your dose of Hydrocortisone to manage the itchy skin.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "Eczema",
+          "label": "Disease"
+        },
+        {
+          "text": "Hydrocortisone",
+          "label": "Medication"
+        },
+        {
+          "text": "itchy skin",
+          "label": "Symptom"
+        }
+      ]
+    }
   }
 ]

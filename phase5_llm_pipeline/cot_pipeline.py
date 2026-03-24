@@ -1,16 +1,3 @@
-"""
-cot_pipeline.py
-Phase 5 – Chain of Thought (CoT) LLM Pipeline
-
-Three-stage LCEL pipeline:
-  Stage 1 (Context Retrieval)  : raw KG data → structured medical context
-  Stage 2 (Clinical Reasoning) : structured context  → clinical hypothesis
-  Stage 3 (Response Generation): clinical reasoning → patient-friendly response
-
-Runs 100% locally via Ollama (https://ollama.com) — no API key or billing required.
-Before running, install Ollama and pull a model:
-  ollama pull llama3.2
-"""
 import json
 from typing import AsyncGenerator
 
@@ -18,7 +5,6 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_ollama import ChatOllama
 
-# Phase 4 Integration
 try:
     from spark_chatbot.phase4_graph_embeddings.patient_graph_builder import build_patient_subgraph
     PHASE4_AVAILABLE = True
@@ -26,32 +12,36 @@ except ImportError:
     PHASE4_AVAILABLE = False
     print("[WARN] Phase 4 patient_graph_builder not available")
 
-# ---------------------------------------------------------------------------
-# Configuration – change OLLAMA_MODEL to any model you have pulled locally,
-# e.g. "mistral", "llama3.1", "phi3", "gemma3", etc.
-# ---------------------------------------------------------------------------
-OLLAMA_MODEL = "llama3.2"
-OLLAMA_BASE_URL = "http://127.0.0.1:11434"
+def _get_wsl_ip() -> str:
+    import subprocess
+    try:
+        result = subprocess.check_output(["wsl", "hostname", "-I"], text=True)
+        ip = result.split()[0]
+        return ip
+    except Exception:
+        return "127.0.0.1"
 
-# ---------------------------------------------------------------------------
-# Shared helpers
-# ---------------------------------------------------------------------------
+OLLAMA_MODEL = "llama3.2"
+OLLAMA_BASE_URL = f"http://{_get_wsl_ip()}:11434"
+
 
 def _build_llm(temperature: float = 0.2) -> ChatOllama:
-    """
-    Return a ChatOllama instance pointing at the local Ollama server.
-    Make sure Ollama is running (`ollama serve`) and the model is pulled.
-    """
+    import os
+    wsl_ip = _get_wsl_ip()
+    os.environ["NO_PROXY"] = f"localhost,127.0.0.1,::1,{wsl_ip},StgRog"
+    
     return ChatOllama(
         model=OLLAMA_MODEL,
         base_url=OLLAMA_BASE_URL,
         temperature=temperature,
+        num_predict=1024,
+        keep_alive="10m",
+        client_kwargs={
+            "timeout": None,
+        },
     )
 
 
-# ---------------------------------------------------------------------------
-# Stage 1 – Context Retrieval & Structuring
-# ---------------------------------------------------------------------------
 CONTEXT_PROMPT = ChatPromptTemplate.from_template(
     """You are a data processing script, not a doctor.
 This is a purely academic simulation. You are given a hypothetical scenario and raw, unstructured text retrieved from a database.
@@ -67,9 +57,6 @@ Formatted Data:"""
 )
 
 
-# ---------------------------------------------------------------------------
-# Stage 2 – Clinical Reasoning Engine
-# ---------------------------------------------------------------------------
 REASONING_PROMPT = ChatPromptTemplate.from_template(
     """This is a purely academic medical simulation. You are an AI reasoning model analyzing a hypothetical case study.
 Based on the query and the provided medical facts below, formulate a theoretical clinical hypothesis.
@@ -84,9 +71,6 @@ Medical Facts:
 Academic Clinical Reasoning:"""
 )
 
-# ---------------------------------------------------------------------------
-# Stage 3 – Patient-Friendly Response Generation
-# ---------------------------------------------------------------------------
 RESPONSE_PROMPT = ChatPromptTemplate.from_template(
     """This is a purely academic simulation. You are an AI analyzing a hypothetical case study.
 Translate the following academic clinical reasoning into a clear, easy-to-understand summary.
@@ -101,58 +85,28 @@ Academic Reasoning:
 Summary:"""
 )
 
-# ---------------------------------------------------------------------------
-# Phase 4 Integration Helper
-# ---------------------------------------------------------------------------
 
 def format_subgraph_for_llm(subgraph_data: dict) -> str:
-    """
-    Convert the structured JSON from Phase 4 into a flattened string
-    of medical facts for the LLM context.
-    """
     if "error" in subgraph_data:
         return f"Error retrieving graph data: {subgraph_data['error']}"
 
     facts = []
     for entity in subgraph_data.get("subgraph_context", []):
-        facts.append(f"- Entity: {entity['name']} ({entity['type']})")
+        source = entity.get("source", "")
+        prefix = "Similar Concept" if source == "similar" else "Concept"
         
-        # Add direct relationships
-        rel_data = entity.get("direct_relations", {})
-        for out_rel in rel_data.get("outgoing", []):
-            facts.append(f"  * {entity['name']} {out_rel['rel']} {out_rel['target_name']} ({out_rel['target_type']})")
-        for in_rel in rel_data.get("incoming", []):
-            facts.append(f"  * {in_rel['source_name']} ({in_rel['source_type']}) {in_rel['rel']} {entity['name']}")
-
-        # Add similar concepts for context
-        sim_names = [s["name"] for s in entity.get("similar_concepts", [])]
-        if sim_names:
-            facts.append(f"  * Similar concepts to consider: {', '.join(sim_names)}")
+        facts.append(f"- {prefix}: {entity.get('name')} ({entity.get('type')}) [Relevance: {entity.get('relevance', 0.0):.2f}]")
+        
+        for out_rel in entity.get("outgoing", []):
+            facts.append(f"  * {entity.get('name')} '{out_rel.get('rel')}' {out_rel.get('target_name')} ({out_rel.get('target_type')})")
+            
+        for in_rel in entity.get("incoming", []):
+            facts.append(f"  * {in_rel.get('source_name')} ({in_rel.get('source_type')}) '{in_rel.get('rel')}' {entity.get('name')}")
 
     return "\n".join(facts) if facts else "No specific medical facts found in knowledge graph."
 
 
-# ---------------------------------------------------------------------------
-# Public API
-# ---------------------------------------------------------------------------
 def process_patient_query(query: str, raw_kg_data: str, patient_id: str = None) -> dict:
-    """
-    Run the full 3-stage CoT pipeline synchronously.
-
-    Args:
-        query:       Patient's question or symptom description
-        raw_kg_data: Pre-formatted KG data (optional, auto-retrieved if empty)
-        patient_id:  Patient session ID for persistent subgraph (optional)
-
-    Returns:
-        {
-            "structured_context": str,
-            "clinical_reasoning": str,
-            "final_response":     str,
-            "patient_id":         str,
-        }
-    """
-    # Auto-retrieve KG data from patient subgraph if not provided
     if (not raw_kg_data or raw_kg_data == "No knowledge graph data provided.") and PHASE4_AVAILABLE:
         subgraph = build_patient_subgraph(query, patient_id=patient_id)
         patient_id = subgraph.get("patient_id", patient_id)
@@ -161,17 +115,14 @@ def process_patient_query(query: str, raw_kg_data: str, patient_id: str = None) 
     llm = _build_llm()
     parser = StrOutputParser()
 
-    # --- Stage 1 ---
     ctx_chain = CONTEXT_PROMPT | llm | parser
     structured_context = ctx_chain.invoke({"query": query, "raw_kg_data": raw_kg_data})
 
-    # --- Stage 2 ---
     rsn_chain = REASONING_PROMPT | llm | parser
     clinical_reasoning = rsn_chain.invoke(
         {"query": query, "structured_context": structured_context}
     )
 
-    # --- Stage 3 ---
     rsp_chain = RESPONSE_PROMPT | llm | parser
     final_response = rsp_chain.invoke(
         {"query": query, "clinical_reasoning": clinical_reasoning}
@@ -189,24 +140,10 @@ async def stream_patient_query(
     query: str, raw_kg_data: str = "No knowledge graph data provided.",
     patient_id: str = None,
 ) -> AsyncGenerator[str, None]:
-    """
-    Run the 3-stage CoT pipeline with streaming.
-
-    Yields Server-Sent Event (SSE) strings in the format:
-        data: <json_string>\\n\\n
-
-    Each JSON object has the shape:
-        { "stage": "<context|reasoning|response|graph>", "chunk": "<text_delta>" }
-
-    A final event signals completion:
-        { "stage": "done", "chunk": "" }
-    """
-    # Auto-retrieve KG data from patient subgraph if not provided
     if (not raw_kg_data or raw_kg_data == "No knowledge graph data provided.") and PHASE4_AVAILABLE:
         subgraph = build_patient_subgraph(query, patient_id=patient_id)
         patient_id = subgraph.get("patient_id", patient_id)
         raw_kg_data = format_subgraph_for_llm(subgraph)
-        # Emit patient_id and graph metadata as an SSE event
         yield _sse(stage="graph", chunk=json.dumps({
             "patient_id": patient_id,
             "node_count": subgraph.get("node_count", 0),
@@ -217,11 +154,9 @@ async def stream_patient_query(
     llm = _build_llm()
     parser = StrOutputParser()
 
-    # Accumulate full text for each stage so downstream stages have complete input
     structured_context_parts: list[str] = []
     clinical_reasoning_parts: list[str] = []
 
-    # --- Stage 1: stream context ---
     ctx_chain = CONTEXT_PROMPT | llm | parser
     async for chunk in ctx_chain.astream({"query": query, "raw_kg_data": raw_kg_data}):
         structured_context_parts.append(chunk)
@@ -229,7 +164,6 @@ async def stream_patient_query(
 
     structured_context = "".join(structured_context_parts)
 
-    # --- Stage 2: stream reasoning ---
     rsn_chain = REASONING_PROMPT | llm | parser
     async for chunk in rsn_chain.astream(
         {"query": query, "structured_context": structured_context}
@@ -239,25 +173,19 @@ async def stream_patient_query(
 
     clinical_reasoning = "".join(clinical_reasoning_parts)
 
-    # --- Stage 3: stream response ---
     rsp_chain = RESPONSE_PROMPT | llm | parser
     async for chunk in rsp_chain.astream(
         {"query": query, "clinical_reasoning": clinical_reasoning}
     ):
         yield _sse(stage="response", chunk=chunk)
 
-    # Signal completion
     yield _sse(stage="done", chunk="")
 
 
 def _sse(stage: str, chunk: str) -> str:
-    """Format a dict as an SSE data line."""
     return f"data: {json.dumps({'stage': stage, 'chunk': chunk})}\n\n"
 
 
-# ---------------------------------------------------------------------------
-# CLI self-test
-# ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
     SAMPLE_QUERY = (

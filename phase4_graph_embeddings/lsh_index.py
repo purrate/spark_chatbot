@@ -1,16 +1,3 @@
-"""
-Phase 4 — Step 2: FAISS Embedding Index
------------------------------------------
-Builds and persists a FAISS IndexFlatIP (cosine similarity via L2-normalised
-inner product) over the Node2Vec embeddings from metapath2vec.py.
-
-Usage:
-  python phase4_graph_embeddings/lsh_index.py   # build + save index
-  
-  from phase4_graph_embeddings.lsh_index import EmbeddingIndex
-  idx = EmbeddingIndex.load("phase4_graph_embeddings/")
-  results = idx.search("C0018681", top_k=5)
-"""
 
 import os
 import json
@@ -33,14 +20,11 @@ NODE_META = "spark_chatbot/phase3_knowledge_graph/knowledge_graph_nodes.csv"
 class EmbeddingIndex:
     def __init__(self, index: faiss.Index, cui_list: list, dim: int, metadata: dict = None):
         self.index    = index
-        self.cui_list = cui_list      # row i in FAISS → cui_list[i]
+        self.cui_list = cui_list
         self.dim      = dim
-        # Optional: {cui: {name, type_l1, type_l2}} for enriched search results
         self.metadata = metadata or {}
 
-    # ── Search ───────────────────────────────────────────────────────────────
     def search(self, query_cui: str, top_k: int = 5) -> list[dict]:
-        """Return top_k most structurally similar CUIs (excluding self)."""
         if query_cui not in self.cui_list:
             return [{"error": f"CUI '{query_cui}' not found in index"}]
 
@@ -61,12 +45,10 @@ class EmbeddingIndex:
                 if len(results) == top_k:
                     break
         else:
-            # sklearn cosine similarity fallback
             matrix = self.index["matrix"]
             query_vec = matrix[row_idx].reshape(1, -1)
             sims = cosine_similarity(query_vec, matrix)[0]
             
-            # Sort indices by score descending
             ranked_indices = np.argsort(sims)[::-1]
             
             for idx in ranked_indices:
@@ -82,7 +64,6 @@ class EmbeddingIndex:
 
         return results
 
-    # ── Persist ──────────────────────────────────────────────────────────────
     def save(self, directory: str):
         os.makedirs(directory, exist_ok=True)
         faiss.write_index(self.index, os.path.join(directory, "embedding_index.faiss"))
@@ -98,7 +79,6 @@ class EmbeddingIndex:
         with open(map_path) as f:
             cui_list = json.load(f)
 
-        # Try to load node metadata for enriched results
         meta = {}
         meta_csv = NODE_META
         if os.path.exists(meta_csv):
@@ -114,7 +94,6 @@ class EmbeddingIndex:
 
 
 def build_index(emb_path: str = EMB_PATH, map_path: str = MAP_PATH) -> "EmbeddingIndex":
-    """Build FAISS IndexFlatIP (or sklearn fallback) from saved embeddings dict."""
     with open(emb_path, "rb") as f:
         embeddings: dict = pickle.load(f)
 
@@ -125,7 +104,6 @@ def build_index(emb_path: str = EMB_PATH, map_path: str = MAP_PATH) -> "Embeddin
     matrix = np.stack([embeddings[c] for c in cui_list], axis=0).astype("float32")
 
     if FAISS_AVAILABLE:
-        # L2-normalise so IndexFlatIP gives cosine similarity
         matrix_normed = matrix.copy()
         faiss.normalize_L2(matrix_normed)
         index_with_reconstruct = faiss.IndexIDMap2(faiss.IndexFlatIP(dim))
@@ -137,7 +115,6 @@ def build_index(emb_path: str = EMB_PATH, map_path: str = MAP_PATH) -> "Embeddin
         print(f"  (Install faiss-cpu on Colab for production speed)")
         index_obj = {"matrix": matrix, "type": "sklearn"}
 
-    # Try to load node metadata
     meta = {}
     if os.path.exists(NODE_META):
         import csv
@@ -157,7 +134,6 @@ if __name__ == "__main__":
     idx = build_index()
     idx.save("phase4_graph_embeddings/")
 
-    # Quick validation
     sample_cui = idx.cui_list[0]
     print(f"\nValidation — top-5 similar to '{sample_cui}':")
     results = idx.search(sample_cui, top_k=5)

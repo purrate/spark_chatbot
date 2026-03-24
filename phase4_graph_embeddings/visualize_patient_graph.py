@@ -1,17 +1,3 @@
-"""
-Phase 4 — Patient Subgraph Visualization
-------------------------------------------
-Generates interactive pyvis HTML visualizations of a patient's subgraph.
-
-Node highlighting:
-  - Direct mentions (from NER) → gold border, larger
-  - Neighbour nodes (1-hop KG) → standard colours, medium
-  - Similar concepts (FAISS)   → dashed border, smaller
-
-Usage:
-  python -m spark_chatbot.phase4_graph_embeddings.visualize_patient_graph \\
-      --patient-id "test-patient-001"
-"""
 
 import os
 import argparse
@@ -20,7 +6,6 @@ from typing import Optional
 
 import networkx as nx
 
-# Colour palette matching Phase 3 visualize_graph.py
 NODE_COLORS = {
     "Disease":            "#E74C3C",
     "Symptom":            "#F39C12",
@@ -37,7 +22,6 @@ EDGE_COLORS = {
     "contraindicates":  "#8E44AD",
 }
 
-# Source-based border styles
 SOURCE_STYLES = {
     "direct":    {"border_color": "#FFD700", "border_width": 4, "size_multiplier": 1.5},
     "neighbour": {"border_color": "#FFFFFF", "border_width": 2, "size_multiplier": 1.0},
@@ -46,16 +30,6 @@ SOURCE_STYLES = {
 
 
 def generate_patient_graph_html(G: nx.DiGraph, patient_id: str = "") -> str:
-    """
-    Generate an interactive HTML string from a patient's subgraph.
-
-    Args:
-        G:          NetworkX DiGraph (patient subgraph from PatientDB.load_subgraph())
-        patient_id: Patient session ID (for display)
-
-    Returns:
-        HTML string containing the full pyvis visualization
-    """
     try:
         from pyvis.network import Network
     except ImportError:
@@ -69,6 +43,7 @@ def generate_patient_graph_html(G: nx.DiGraph, patient_id: str = "") -> str:
         bgcolor="#0c0e14", font_color="white",
         directed=True,
         notebook=False,
+        cdn_resources="remote",
     )
     net.barnes_hut(
         gravity=-8000, central_gravity=0.3,
@@ -76,7 +51,6 @@ def generate_patient_graph_html(G: nx.DiGraph, patient_id: str = "") -> str:
         damping=0.09,
     )
 
-    # ── Add nodes ─────────────────────────────────────────────────────────
     for node, data in G.nodes(data=True):
         l1       = data.get("type_l1", "Unknown")
         name     = data.get("name", node)
@@ -88,7 +62,6 @@ def generate_patient_graph_html(G: nx.DiGraph, patient_id: str = "") -> str:
         style      = SOURCE_STYLES.get(source, SOURCE_STYLES["neighbour"])
         size       = int(18 * style["size_multiplier"] + 8 * relevance)
 
-        # Source badge
         source_badge = {
             "direct": "🎯 Direct mention",
             "neighbour": "🔗 KG neighbour",
@@ -119,7 +92,6 @@ def generate_patient_graph_html(G: nx.DiGraph, patient_id: str = "") -> str:
             shape="dot" if source != "direct" else "star",
         )
 
-    # ── Add edges ─────────────────────────────────────────────────────────
     for src, tgt, data in G.edges(data=True):
         rel   = data.get("rel", "")
         color = EDGE_COLORS.get(rel, "#BDC3C7")
@@ -135,8 +107,6 @@ def generate_patient_graph_html(G: nx.DiGraph, patient_id: str = "") -> str:
             smooth={"type": "curvedCW", "roundness": 0.15},
         )
 
-    # ── Generate HTML ─────────────────────────────────────────────────────
-    # Save to a temp file, read it, then patch the HTML
     with tempfile.NamedTemporaryFile(suffix=".html", delete=False, mode="w", encoding="utf-8") as f:
         tmp_path = f.name
     net.save_graph(tmp_path)
@@ -145,7 +115,6 @@ def generate_patient_graph_html(G: nx.DiGraph, patient_id: str = "") -> str:
         html = f.read()
     os.unlink(tmp_path)
 
-    # Inject a legend and custom styling
     legend_html = _build_legend_html(G, patient_id)
     html = html.replace("</body>", f"{legend_html}</body>")
 
@@ -153,7 +122,6 @@ def generate_patient_graph_html(G: nx.DiGraph, patient_id: str = "") -> str:
 
 
 def _empty_graph_html(patient_id: str) -> str:
-    """Return a placeholder HTML when the patient has no subgraph yet."""
     return f"""<!DOCTYPE html>
 <html><head><style>
   body {{ background: #0c0e14; color: #737a94; font-family: 'Inter', sans-serif;
@@ -170,8 +138,6 @@ def _empty_graph_html(patient_id: str) -> str:
 
 
 def _build_legend_html(G: nx.DiGraph, patient_id: str) -> str:
-    """Build a floating legend overlay for the graph visualization."""
-    # Count nodes by source
     source_counts = {}
     for _, data in G.nodes(data=True):
         src = data.get("source", "unknown")
@@ -232,7 +198,6 @@ def _build_legend_html(G: nx.DiGraph, patient_id: str) -> str:
 """
 
 
-# ── CLI ───────────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Visualize Patient Subgraph")
@@ -244,7 +209,6 @@ if __name__ == "__main__":
                         help="If provided, build subgraph first then visualize")
     args = parser.parse_args()
 
-    # Optionally build subgraph first
     if args.text:
         from spark_chatbot.phase4_graph_embeddings.patient_graph_builder import build_patient_subgraph
         result = build_patient_subgraph(args.text, patient_id=args.patient_id)

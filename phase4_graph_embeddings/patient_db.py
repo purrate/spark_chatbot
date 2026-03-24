@@ -1,20 +1,3 @@
-"""
-Phase 4 — Patient Database (SQLite)
--------------------------------------
-Persistent per-patient subgraph storage.
-
-Tables:
-  patients      — registry of patient sessions
-  patient_nodes — CUI nodes in each patient's subgraph with relevance scores
-  patient_edges — relationships between nodes in the patient's subgraph
-
-Usage:
-    from spark_chatbot.phase4_graph_embeddings.patient_db import PatientDB
-    db = PatientDB()
-    db.get_or_create_patient("patient-001")
-    db.merge_subgraph("patient-001", nodes=[...], edges=[...])
-    G = db.load_subgraph("patient-001")  # → NetworkX DiGraph
-"""
 
 import os
 import sqlite3
@@ -24,7 +7,6 @@ from typing import Optional
 
 import networkx as nx
 
-# Default DB location — alongside the Phase 4 outputs
 _DEFAULT_DB_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "..", "..", "patient_data.db"
@@ -32,7 +14,6 @@ _DEFAULT_DB_PATH = os.path.join(
 
 
 class PatientDB:
-    """SQLite-backed storage for per-patient subgraphs."""
 
     def __init__(self, db_path: str = _DEFAULT_DB_PATH):
         self.db_path = os.path.abspath(db_path)
@@ -79,10 +60,8 @@ class PatientDB:
                 );
             """)
 
-    # ── Patient management ────────────────────────────────────────────────
 
     def get_or_create_patient(self, patient_id: str) -> dict:
-        """Ensure a patient row exists. Returns patient info dict."""
         with self._connect() as conn:
             row = conn.execute(
                 "SELECT * FROM patients WHERE patient_id = ?", (patient_id,)
@@ -95,24 +74,15 @@ class PatientDB:
             return {"patient_id": patient_id, "created_at": datetime.utcnow().isoformat(), "last_query": None}
 
     def update_last_query(self, patient_id: str):
-        """Update the last_query timestamp for a patient."""
         with self._connect() as conn:
             conn.execute(
                 "UPDATE patients SET last_query = datetime('now') WHERE patient_id = ?",
                 (patient_id,)
             )
 
-    # ── Subgraph merge ────────────────────────────────────────────────────
 
     def merge_subgraph(self, patient_id: str, nodes: list[dict], edges: list[dict]):
-        """
-        Merge new nodes and edges into an existing patient subgraph.
-
-        Uses a single connection for all operations to avoid locking issues.
-        If a node already exists, relevance is updated to max(old, new).
-        """
         with self._connect() as conn:
-            # Ensure patient exists (inline to avoid separate connection)
             conn.execute(
                 "INSERT OR IGNORE INTO patients (patient_id) VALUES (?)",
                 (patient_id,)
@@ -159,10 +129,8 @@ class PatientDB:
                 (patient_id,)
             )
 
-    # ── Subgraph retrieval ────────────────────────────────────────────────
 
     def load_subgraph(self, patient_id: str) -> nx.DiGraph:
-        """Load the full accumulated patient subgraph as a NetworkX DiGraph."""
         G = nx.DiGraph()
 
         with self._connect() as conn:
@@ -182,17 +150,12 @@ class PatientDB:
                        relevance=n["relevance"])
 
         for e in edges:
-            # Only add edge if both nodes exist
             if e["source_cui"] in G and e["target_cui"] in G:
                 G.add_edge(e["source_cui"], e["target_cui"], rel=e["rel"])
 
         return G
 
     def get_subgraph_json(self, patient_id: str) -> dict:
-        """
-        Return the patient subgraph as a JSON-serialisable dict
-        for use as LLM context.
-        """
         G = self.load_subgraph(patient_id)
 
         nodes_out = []
@@ -225,7 +188,6 @@ class PatientDB:
                 })
             nodes_out.append(node_info)
 
-        # Sort by relevance descending so the LLM sees the most relevant first
         nodes_out.sort(key=lambda x: x["relevance"], reverse=True)
 
         return {
@@ -236,7 +198,6 @@ class PatientDB:
         }
 
     def get_node_count(self, patient_id: str) -> int:
-        """Return the number of nodes in a patient's subgraph."""
         with self._connect() as conn:
             row = conn.execute(
                 "SELECT COUNT(*) as cnt FROM patient_nodes WHERE patient_id = ?",
@@ -245,7 +206,6 @@ class PatientDB:
             return row["cnt"] if row else 0
 
 
-# ── CLI smoke test ────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     db = PatientDB()

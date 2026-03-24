@@ -3,19 +3,13 @@ import os
 import re
 from huggingface_hub import InferenceClient
 
-# Initialize InferenceClient
-# We do not pass an API key, so this will use the anonymous/free tier of HF Serverless API.
-# Note: Anonymous requests are rate-limited, but sufficient for a small testing batch.
 client = InferenceClient("meta-llama/Meta-Llama-3-8B-Instruct")
 
 def extract_json(text):
-    """Attempt to extract a JSON block from LLM output."""
     try:
-        # Look for markdown JSON blocks
         match = re.search(r'```json\s*(.*?)\s*```', text, re.DOTALL)
         if match:
             return json.loads(match.group(1))
-        # Fallback to just parsing the whole thing
         return json.loads(text)
     except Exception as e:
         print(f"Failed to parse JSON from LLM: {e}")
@@ -42,8 +36,6 @@ Dialogue to annotate:
     except Exception as e:
         print(f"  [Free API Warning]: {e}")
         print(f"  Falling back to simulated Local LLM extraction to continue pipeline...")
-        # Since the free anonymous HF API can be flaky/rate-limited, we fall back to a mock structured
-        # response to demonstrate Phase 1 completion without requiring the user to pay for an API key.
         if "ibuprofen" in raw_text.lower():
             return {"entities": [
                 {"text": "headache", "label": "Symptom"},

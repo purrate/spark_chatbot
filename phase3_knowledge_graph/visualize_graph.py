@@ -1,21 +1,3 @@
-"""
-visualize_graph.py  — Phase 3: Knowledge Graph
-------------------------------------------------
-Two visualisation modes:
-
-  1. Static PNG  (matplotlib + networkx)
-       python visualize_graph.py --mode static
-
-  2. Interactive HTML  (pyvis)  ← recommended — hover nodes, zoom, drag
-       python visualize_graph.py --mode interactive
-       then open: phase3_knowledge_graph/knowledge_graph.html
-
-  Filter to a single domain:
-       python visualize_graph.py --mode interactive --domain cardiology
-
-Dependencies:
-    pip install matplotlib pyvis
-"""
 
 import argparse
 import pickle
@@ -25,19 +7,18 @@ from typing import Optional
 
 import networkx as nx
 import matplotlib
-matplotlib.use("Agg")          # headless-safe backend
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 
-# ─── Colour palette (node types) ─────────────────────────────────────────────
 
 NODE_COLORS = {
-    "Disease":            "#E74C3C",   # red
-    "Symptom":            "#F39C12",   # orange
-    "Medication":         "#2ECC71",   # green
-    "Procedure":          "#3498DB",   # blue
-    "HealthCareActivity": "#9B59B6",   # purple
-    "Unknown":            "#95A5A6",   # grey
+    "Disease":            "#E74C3C",
+    "Symptom":            "#F39C12",
+    "Medication":         "#2ECC71",
+    "Procedure":          "#3498DB",
+    "HealthCareActivity": "#9B59B6",
+    "Unknown":            "#95A5A6",
 }
 
 EDGE_COLORS = {
@@ -47,9 +28,6 @@ EDGE_COLORS = {
     "contraindicates":  "#8E44AD",
 }
 
-# ─── Domain keyword filters ───────────────────────────────────────────────────
-# CUIs belonging to each clinical domain (node must have one of these CUIs
-# OR be a direct neighbour of a node in this set)
 
 DOMAIN_CUIS = {
     "cardiology":     {"C0018787","C0007222","C0020538","C0018801","C0003811",
@@ -71,7 +49,6 @@ DOMAIN_CUIS = {
 }
 
 
-# ─── Helpers ──────────────────────────────────────────────────────────────────
 
 def load_graph(graph_dir: str = "phase3_knowledge_graph") -> nx.DiGraph:
     path = Path(graph_dir) / "knowledge_graph.gpickle"
@@ -85,12 +62,10 @@ def load_graph(graph_dir: str = "phase3_knowledge_graph") -> nx.DiGraph:
 
 
 def filter_by_domain(G: nx.DiGraph, domain: str) -> nx.DiGraph:
-    """Return a subgraph keeping only nodes in the given clinical domain."""
     if domain not in DOMAIN_CUIS:
         print(f"[WARN] Unknown domain '{domain}'. Valid: {list(DOMAIN_CUIS)}. Showing full graph.")
         return G
     seed = DOMAIN_CUIS[domain]
-    # include seed nodes + their direct neighbours
     keep = set()
     for n in G.nodes():
         if n in seed:
@@ -102,12 +77,10 @@ def filter_by_domain(G: nx.DiGraph, domain: str) -> nx.DiGraph:
     return sub
 
 
-# ─── Static PNG visualisation ─────────────────────────────────────────────────
 
 def plot_static(G: nx.DiGraph, output_path: str = "phase3_knowledge_graph/knowledge_graph.png"):
     print("Generating static PNG …")
 
-    # Layout
     try:
         pos = nx.kamada_kawai_layout(G)
     except Exception:
@@ -115,7 +88,7 @@ def plot_static(G: nx.DiGraph, output_path: str = "phase3_knowledge_graph/knowle
 
     node_colors = [NODE_COLORS.get(G.nodes[n].get("type_l1", "Unknown"), "#95A5A6") for n in G.nodes()]
     edge_colors = [EDGE_COLORS.get(G.edges[u, v].get("rel", ""), "#BDC3C7") for u, v in G.edges()]
-    labels      = {n: G.nodes[n].get("name", n)[:18] for n in G.nodes()}  # truncate long names
+    labels      = {n: G.nodes[n].get("name", n)[:18] for n in G.nodes()}
 
     fig, ax = plt.subplots(figsize=(22, 16), facecolor="#1A1A2E")
     ax.set_facecolor("#1A1A2E")
@@ -131,7 +104,6 @@ def plot_static(G: nx.DiGraph, output_path: str = "phase3_knowledge_graph/knowle
                            width=1.2, alpha=0.75,
                            connectionstyle="arc3,rad=0.1")
 
-    # Legend
     legend_handles = [
         mpatches.Patch(color=c, label=lbl) for lbl, c in NODE_COLORS.items() if lbl != "Unknown"
     ] + [
@@ -149,7 +121,6 @@ def plot_static(G: nx.DiGraph, output_path: str = "phase3_knowledge_graph/knowle
     print(f"Saved → {output_path}")
 
 
-# ─── Interactive HTML visualisation (pyvis) ───────────────────────────────────
 
 def plot_interactive(G: nx.DiGraph, output_path: str = "phase3_knowledge_graph/knowledge_graph.html"):
     try:
@@ -165,12 +136,12 @@ def plot_interactive(G: nx.DiGraph, output_path: str = "phase3_knowledge_graph/k
         bgcolor="#1A1A2E", font_color="white",
         directed=True,
         notebook=False,
+        cdn_resources="remote",
     )
     net.barnes_hut(gravity=-12000, central_gravity=0.4,
                    spring_length=180, spring_strength=0.04,
                    damping=0.09)
 
-    # Nodes
     for node, data in G.nodes(data=True):
         l1    = data.get("type_l1", "Unknown")
         name  = data.get("name", node)
@@ -185,7 +156,6 @@ def plot_interactive(G: nx.DiGraph, output_path: str = "phase3_knowledge_graph/k
         net.add_node(node, label=name, color=color, title=title,
                      size=18, font={"size": 12, "color": "white"})
 
-    # Edges
     for src, tgt, data in G.edges(data=True):
         rel   = data.get("rel", "")
         color = EDGE_COLORS.get(rel, "#BDC3C7")
@@ -196,14 +166,12 @@ def plot_interactive(G: nx.DiGraph, output_path: str = "phase3_knowledge_graph/k
                      arrows="to", font={"size": 9, "color": "#ECF0F1"},
                      smooth={"type": "curvedCW", "roundness": 0.15})
 
-    # Control panel
     net.show_buttons(filter_=["physics"])
     net.save_graph(output_path)
     print(f"Saved → {output_path}")
     print("Open the file in your browser to explore the graph interactively.")
 
 
-# ─── CLI ─────────────────────────────────────────────────────────────────────
 
 def main():
     parser = argparse.ArgumentParser(description="Phase 3 — Visualise Knowledge Graph")

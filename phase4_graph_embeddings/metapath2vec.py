@@ -1,12 +1,3 @@
-"""
-Phase 4 — Step 1: Node2Vec Graph Embedding Generation
-------------------------------------------------------
-Loads the Phase 3 knowledge graph (knowledge_graph.gpickle) and generates
-128-dimensional Node2Vec embeddings for each UMLS CUI node.
-
-Output: phase4_graph_embeddings/node_embeddings.pkl
-        {cui_string: np.array(128,)}
-"""
 
 import os
 import pickle
@@ -15,28 +6,21 @@ import numpy as np
 import networkx as nx
 from node2vec import Node2Vec
 
-# ──────────────────────────────────────────────────────────────
-# Paths
-# ──────────────────────────────────────────────────────────────
 GRAPH_PATH   = "phase3_knowledge_graph/knowledge_graph.gpickle"
 OUTPUT_DIR   = "phase4_graph_embeddings"
 OUTPUT_EMB   = os.path.join(OUTPUT_DIR, "node_embeddings.pkl")
 OUTPUT_MAP   = os.path.join(OUTPUT_DIR, "index_cui_map.json")
 
-# ──────────────────────────────────────────────────────────────
-# Node2Vec hyper-parameters (from implementation plan)
-# ──────────────────────────────────────────────────────────────
 EMBEDDING_DIM  = 128
 WALK_LENGTH    = 80
 NUM_WALKS      = 10
-P              = 1       # return parameter
-Q              = 0.5     # in-out parameter (DFS-biased → structural)
+P              = 1
+Q              = 0.5
 WORKERS        = 4
 WINDOW         = 5
 EPOCHS         = 5
 
 def mock_graph():
-    """Create a small mock graph matching Phase 3 schema when .gpickle is absent."""
     G = nx.DiGraph()
     nodes = [
         ("C0018681", {"name": "Headache",           "type_l1": "Symptom",    "type_l2": "Primary Symptom",  "tui": "T184"}),
@@ -76,8 +60,6 @@ def load_graph(path: str) -> nx.DiGraph:
 
 
 def generate_embeddings(G: nx.DiGraph) -> dict:
-    """Run Node2Vec and return {cui: np.array(128,)} dict."""
-    # node2vec requires an undirected graph for walks; we convert but keep CUI labels
     G_undirected = G.to_undirected()
     nodes = list(G_undirected.nodes())
     print(f"Graph: {len(nodes)} nodes, {G_undirected.number_of_edges()} edges")
@@ -110,18 +92,15 @@ def main():
     G = load_graph(GRAPH_PATH)
     embeddings = generate_embeddings(G)
 
-    # Save embeddings dict
     with open(OUTPUT_EMB, "wb") as f:
         pickle.dump(embeddings, f)
     print(f"✓ Saved embeddings → {OUTPUT_EMB}")
 
-    # Save ordered CUI list (row order for FAISS index)
     cui_list = list(embeddings.keys())
     with open(OUTPUT_MAP, "w") as f:
         json.dump(cui_list, f, indent=2)
     print(f"✓ Saved CUI index map → {OUTPUT_MAP}")
 
-    # Quick sanity print
     sample_cui = cui_list[0]
     print(f"\nSample: {sample_cui} → shape {embeddings[sample_cui].shape}, "
           f"first 5 values: {embeddings[sample_cui][:5]}")
