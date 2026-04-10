@@ -1,0 +1,842 @@
+[
+  {
+    "dialogue_id": "4",
+    "raw_text": "Patient: My skin is itchy and I have a rash. What could it be?\nDoctor: It could be eczema or an allergic reaction. I'll prescribe a topical cream.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "itchy skin",
+          "label": "Symptom"
+        },
+        {
+          "text": "rash",
+          "label": "Symptom"
+        },
+        {
+          "text": "eczema",
+          "label": "Disease"
+        },
+        {
+          "text": "allergic reaction",
+          "label": "Disease"
+        },
+        {
+          "text": "topical cream",
+          "label": "Medication"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "5",
+    "raw_text": "Patient: I've been coughing and have a sore throat.\nDoctor: It sounds like bronchitis. I'll prescribe an expectorant.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "coughing",
+          "label": "Symptom"
+        },
+        {
+          "text": "sore throat",
+          "label": "Symptom"
+        },
+        {
+          "text": "bronchitis",
+          "label": "Disease"
+        },
+        {
+          "text": "expectorant",
+          "label": "Medication"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "6",
+    "raw_text": "Patient: I have a constant ringing in my ears.\nDoctor: That could be tinnitus. We'll need to do an audiogram.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "ringing in my ears",
+          "label": "Symptom"
+        },
+        {
+          "text": "tinnitus",
+          "label": "Disease"
+        },
+        {
+          "text": "audiogram",
+          "label": "Procedure"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "7",
+    "raw_text": "Patient: I'm feeling dizzy and nauseous.\nDoctor: Let's check your blood pressure and do a CBC.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "dizzy",
+          "label": "Symptom"
+        },
+        {
+          "text": "nauseous",
+          "label": "Symptom"
+        },
+        {
+          "text": "blood pressure",
+          "label": "Test"
+        },
+        {
+          "text": "CBC",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "8",
+    "raw_text": "Patient: My vision is blurry and I have headaches.\nDoctor: You might need glasses or it could be something more serious. Let's do a comprehensive eye exam.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "blurry vision",
+          "label": "Symptom"
+        },
+        {
+          "text": "headaches",
+          "label": "Symptom"
+        },
+        {
+          "text": "glasses",
+          "label": "Medication"
+        },
+        {
+          "text": "eye exam",
+          "label": "Procedure"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "9",
+    "raw_text": "Patient: I've been losing weight and feeling very tired.\nDoctor: We need to rule out thyroid problems. I'll order a TSH test.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "losing weight",
+          "label": "Symptom"
+        },
+        {
+          "text": "tired",
+          "label": "Symptom"
+        },
+        {
+          "text": "thyroid problems",
+          "label": "Disease"
+        },
+        {
+          "text": "TSH test",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "10",
+    "raw_text": "Patient: I have a persistent dry cough.\nDoctor: It could be allergies or asthma. I'll prescribe an antihistamine.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "dry cough",
+          "label": "Symptom"
+        },
+        {
+          "text": "allergies",
+          "label": "Disease"
+        },
+        {
+          "text": "asthma",
+          "label": "Disease"
+        },
+        {
+          "text": "antihistamine",
+          "label": "Medication"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "11",
+    "raw_text": "Patient: I'm having trouble sleeping and feeling anxious.\nDoctor: Let's discuss stress management techniques and consider a mild sedative.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "trouble sleeping",
+          "label": "Symptom"
+        },
+        {
+          "text": "anxious",
+          "label": "Symptom"
+        },
+        {
+          "text": "sedative",
+          "label": "Medication"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "12",
+    "raw_text": "Patient: My joints are swollen and painful.\nDoctor: It could be arthritis. Let's get some blood work done.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "swollen joints",
+          "label": "Symptom"
+        },
+        {
+          "text": "painful",
+          "label": "Symptom"
+        },
+        {
+          "text": "arthritis",
+          "label": "Disease"
+        },
+        {
+          "text": "blood work",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "13",
+    "raw_text": "Patient: I have a severe stomach ache and diarrhea.\nDoctor: It sounds like gastroenteritis. Stay hydrated and take bismuth subsalicylate.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "stomach ache",
+          "label": "Symptom"
+        },
+        {
+          "text": "diarrhea",
+          "label": "Symptom"
+        },
+        {
+          "text": "gastroenteritis",
+          "label": "Disease"
+        },
+        {
+          "text": "bismuth subsalicylate",
+          "label": "Medication"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "14",
+    "raw_text": "Patient: I've noticed a lump on my neck.\nDoctor: We need to investigate that. I'll order an ultrasound.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "lump on my neck",
+          "label": "Symptom"
+        },
+        {
+          "text": "ultrasound",
+          "label": "Procedure"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "15",
+    "raw_text": "Patient: I'm experiencing memory loss and confusion.\nDoctor: This requires further investigation. Let's do a neurological exam and cognitive tests.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "memory loss",
+          "label": "Symptom"
+        },
+        {
+          "text": "confusion",
+          "label": "Symptom"
+        },
+        {
+          "text": "neurological exam",
+          "label": "Procedure"
+        },
+        {
+          "text": "cognitive tests",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "16",
+    "raw_text": "Patient: I have a persistent cough and shortness of breath.\nDoctor: It could be pneumonia or bronchitis. Let's get a chest X-ray.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "persistent cough",
+          "label": "Symptom"
+        },
+        {
+          "text": "shortness of breath",
+          "label": "Symptom"
+        },
+        {
+          "text": "pneumonia",
+          "label": "Disease"
+        },
+        {
+          "text": "bronchitis",
+          "label": "Disease"
+        },
+        {
+          "text": "chest X-ray",
+          "label": "Procedure"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "17",
+    "raw_text": "Patient: I'm feeling weak and have muscle cramps.\nDoctor: It could be an electrolyte imbalance. Let's check your potassium levels.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "weak",
+          "label": "Symptom"
+        },
+        {
+          "text": "muscle cramps",
+          "label": "Symptom"
+        },
+        {
+          "text": "electrolyte imbalance",
+          "label": "Disease"
+        },
+        {
+          "text": "potassium levels",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "18",
+    "raw_text": "Patient: I have a fever and chills.\nDoctor: It sounds like a flu. Rest and take acetaminophen.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "fever",
+          "label": "Symptom"
+        },
+        {
+          "text": "chills",
+          "label": "Symptom"
+        },
+        {
+          "text": "flu",
+          "label": "Disease"
+        },
+        {
+          "text": "acetaminophen",
+          "label": "Medication"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "19",
+    "raw_text": "Patient: I'm experiencing severe abdominal pain.\nDoctor: This needs immediate attention. Go to the ER for a CT scan.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "severe abdominal pain",
+          "label": "Symptom"
+        },
+        {
+          "text": "CT scan",
+          "label": "Procedure"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "20",
+    "raw_text": "Patient: I have a persistent headache and nausea.\nDoctor: It could be a migraine. I'll prescribe sumatriptan.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "persistent headache",
+          "label": "Symptom"
+        },
+        {
+          "text": "nausea",
+          "label": "Symptom"
+        },
+        {
+          "text": "migraine",
+          "label": "Disease"
+        },
+        {
+          "text": "sumatriptan",
+          "label": "Medication"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "21",
+    "raw_text": "Patient: I've been feeling fatigued and have a swollen lymph node.\nDoctor: Let's do a physical exam and blood tests.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "fatigued",
+          "label": "Symptom"
+        },
+        {
+          "text": "swollen lymph node",
+          "label": "Symptom"
+        },
+        {
+          "text": "physical exam",
+          "label": "Procedure"
+        },
+        {
+          "text": "blood tests",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "22",
+    "raw_text": "Patient: I have a rash and itchy skin.\nDoctor: It could be hives. I'll prescribe an antihistamine and topical cream.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "rash",
+          "label": "Symptom"
+        },
+        {
+          "text": "itchy skin",
+          "label": "Symptom"
+        },
+        {
+          "text": "hives",
+          "label": "Disease"
+        },
+        {
+          "text": "antihistamine",
+          "label": "Medication"
+        },
+        {
+          "text": "topical cream",
+          "label": "Medication"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "23",
+    "raw_text": "Patient: I'm experiencing blurred vision and eye pain.\nDoctor: Let's check your eye pressure and do a slit lamp exam.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "blurred vision",
+          "label": "Symptom"
+        },
+        {
+          "text": "eye pain",
+          "label": "Symptom"
+        },
+        {
+          "text": "eye pressure",
+          "label": "Test"
+        },
+        {
+          "text": "slit lamp exam",
+          "label": "Procedure"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "24",
+    "raw_text": "Patient: I have a persistent cough and a sore throat.\nDoctor: It could be strep throat. I'll do a throat swab.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "persistent cough",
+          "label": "Symptom"
+        },
+        {
+          "text": "sore throat",
+          "label": "Symptom"
+        },
+        {
+          "text": "strep throat",
+          "label": "Disease"
+        },
+        {
+          "text": "throat swab",
+          "label": "Procedure"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "25",
+    "raw_text": "Patient: I'm feeling dizzy and have a headache.\nDoctor: It could be low blood pressure. Let's check your vitals.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "dizzy",
+          "label": "Symptom"
+        },
+        {
+          "text": "headache",
+          "label": "Symptom"
+        },
+        {
+          "text": "low blood pressure",
+          "label": "Disease"
+        },
+        {
+          "text": "vitals",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "26",
+    "raw_text": "Patient: I have a fever and body aches.\nDoctor: It sounds like the flu. Rest and take ibuprofen.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "fever",
+          "label": "Symptom"
+        },
+        {
+          "text": "body aches",
+          "label": "Symptom"
+        },
+        {
+          "text": "flu",
+          "label": "Disease"
+        },
+        {
+          "text": "ibuprofen",
+          "label": "Medication"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "27",
+    "raw_text": "Patient: I'm experiencing chest pain and shortness of breath.\nDoctor: This is concerning. Go to the ER immediately.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "chest pain",
+          "label": "Symptom"
+        },
+        {
+          "text": "shortness of breath",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "28",
+    "raw_text": "Patient: I have a rash and a fever.\nDoctor: It could be measles. I'll order a blood test.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "rash",
+          "label": "Symptom"
+        },
+        {
+          "text": "fever",
+          "label": "Symptom"
+        },
+        {
+          "text": "measles",
+          "label": "Disease"
+        },
+        {
+          "text": "blood test",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "29",
+    "raw_text": "Patient: I'm feeling anxious and having trouble sleeping.\nDoctor: Let's discuss your stress levels and consider a sleep study.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "anxious",
+          "label": "Symptom"
+        },
+        {
+          "text": "trouble sleeping",
+          "label": "Symptom"
+        },
+        {
+          "text": "sleep study",
+          "label": "Procedure"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "30",
+    "raw_text": "Patient: I have a persistent cough and wheezing.\nDoctor: It could be asthma. Let's do a pulmonary function test.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "persistent cough",
+          "label": "Symptom"
+        },
+        {
+          "text": "wheezing",
+          "label": "Symptom"
+        },
+        {
+          "text": "asthma",
+          "label": "Disease"
+        },
+        {
+          "text": "pulmonary function test",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "31",
+    "raw_text": "Patient: I'm experiencing joint pain and stiffness.\nDoctor: It could be arthritis. Let's do a rheumatoid factor test.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "joint pain",
+          "label": "Symptom"
+        },
+        {
+          "text": "stiffness",
+          "label": "Symptom"
+        },
+        {
+          "text": "arthritis",
+          "label": "Disease"
+        },
+        {
+          "text": "rheumatoid factor test",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "32",
+    "raw_text": "Patient: I have a fever and a sore throat.\nDoctor: It could be strep throat. I'll do a rapid strep test.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "fever",
+          "label": "Symptom"
+        },
+        {
+          "text": "sore throat",
+          "label": "Symptom"
+        },
+        {
+          "text": "strep throat",
+          "label": "Disease"
+        },
+        {
+          "text": "rapid strep test",
+          "label": "Procedure"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "33",
+    "raw_text": "Patient: I'm feeling fatigued and have a headache.\nDoctor: Let's check your thyroid levels.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "fatigued",
+          "label": "Symptom"
+        },
+        {
+          "text": "headache",
+          "label": "Symptom"
+        },
+        {
+          "text": "thyroid levels",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "34",
+    "raw_text": "Patient: I have a rash and itchy eyes.\nDoctor: It could be allergies. I'll prescribe an antihistamine.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "rash",
+          "label": "Symptom"
+        },
+        {
+          "text": "itchy eyes",
+          "label": "Symptom"
+        },
+        {
+          "text": "allergies",
+          "label": "Disease"
+        },
+        {
+          "text": "antihistamine",
+          "label": "Medication"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "35",
+    "raw_text": "Patient: I'm experiencing abdominal pain and nausea.\nDoctor: Let's do a physical exam and order some blood tests.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "abdominal pain",
+          "label": "Symptom"
+        },
+        {
+          "text": "nausea",
+          "label": "Symptom"
+        },
+        {
+          "text": "physical exam",
+          "label": "Procedure"
+        },
+        {
+          "text": "blood tests",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "36",
+    "raw_text": "Patient: I have a fever and a cough.\nDoctor: It could be bronchitis. I'll listen to your lungs.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "fever",
+          "label": "Symptom"
+        },
+        {
+          "text": "cough",
+          "label": "Symptom"
+        },
+        {
+          "text": "bronchitis",
+          "label": "Disease"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "37",
+    "raw_text": "Patient: I'm feeling dizzy and have a ringing in my ears.\nDoctor: Let's check your blood pressure and do a hearing test.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "dizzy",
+          "label": "Symptom"
+        },
+        {
+          "text": "ringing in my ears",
+          "label": "Symptom"
+        },
+        {
+          "text": "blood pressure",
+          "label": "Test"
+        },
+        {
+          "text": "hearing test",
+          "label": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "38",
+    "raw_text": "Patient: I have a rash and a runny nose.\nDoctor: It could be a viral infection. Rest and stay hydrated.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "rash",
+          "label": "Symptom"
+        },
+        {
+          "text": "runny nose",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "39",
+    "raw_text": "Patient: I'm experiencing chest tightness and shortness of breath.\nDoctor: This is concerning. Go to the emergency room immediately.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "chest tightness",
+          "label": "Symptom"
+        },
+        {
+          "text": "shortness of breath",
+          "label": "Symptom"
+        }
+      ]
+    }
+  },
+  {
+    "dialogue_id": "40",
+    "raw_text": "Patient: I have a fever and a headache.\nDoctor: It could be a migraine. Let's check your blood pressure.",
+    "annotations": {
+      "entities": [
+        {
+          "text": "fever",
+          "label": "Symptom"
+        },
+        {
+          "text": "headache",
+          "label": "Symptom"
+        },
+        {
+          "text": "migraine",
+          "label": "Disease"
+        },
+        {
+          "text": "blood pressure",
+          "label": "Test"
+        }
+      ]
+    }
+  }
+]

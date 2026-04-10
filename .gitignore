@@ -1,0 +1,40 @@
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ── Virtual Environment ──
+venv/
+.venv/
+env/
+
+# ── Generated Model Artifacts (reproducible via train scripts) ──
+phase2_ner_model/
+biobert_hierarchical_ner/
+
+# ── Generated Indexes & Embeddings (reproducible via build scripts) ──
+phase3_knowledge_graph/sapbert_faiss_index/
+phase3_knowledge_graph/knowledge_graph.gpickle
+phase3_knowledge_graph/knowledge_graph.html
+phase3_knowledge_graph/knowledge_graph.png
+phase3_knowledge_graph/knowledge_graph_edges.csv
+phase3_knowledge_graph/knowledge_graph_nodes.csv
+phase4_graph_embeddings/node_embeddings.pkl
+phase4_graph_embeddings/embedding_index.faiss
+phase4_graph_embeddings/index_cui_map.json
+
+# ── IDE / OS ──
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+.DS_Store
+
+# ── Misc ──
+*.log
+lib/
